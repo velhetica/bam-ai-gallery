@@ -1,0 +1,428 @@
+/* Homepage sections under the hero: state of the industry, how it works, book a demo.
+   Palette B. Canela Light display, Montserrat text. Radius 0, hairlines, no shadows, no blur.
+   Assembled from round-1 picks: numbers_r1 b-payoff, howitworks_r1 B, demo_r1 option 1. */
+
+/* =====================================================================
+   Shared: each section is its own full screen on the ground.
+   ===================================================================== */
+.ind, .hiw, .demo {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--ground);
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  color: var(--cream);
+}
+
+.eyebrow {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 0 0 28px;
+}
+
+h2 { margin: 0; font-weight: 300; }
+
+/* =====================================================================
+   Scroll entrance: a slow fade up from black, then a long drift.
+   Image first, then type, staggered. Transform and opacity only.
+   Content is visible without JS (html.rv is set only when IntersectionObserver exists).
+   ===================================================================== */
+.rv .rv-sec .rv-media {
+  opacity: 0;
+  transform: translate3d(1.6%, 1.4%, 0) scale(1.05);
+  will-change: opacity, transform;
+}
+.rv .rv-sec [data-rv] {
+  opacity: 0;
+  will-change: opacity;
+}
+.rv .rv-sec.is-in .rv-media {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 2600ms cubic-bezier(0.33, 0, 0.2, 1),
+    transform 7000ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rv .rv-sec.is-in [data-rv] {
+  opacity: 1;
+  transition: opacity 1600ms cubic-bezier(0.33, 0, 0.2, 1);
+  transition-delay: calc(600ms + var(--i, 0) * 200ms);
+}
+.rv .rv-sec.is-settled .rv-media,
+.rv .rv-sec.is-settled [data-rv] { will-change: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* No movement: a plain cross-fade from black only. */
+  .rv .rv-sec .rv-media,
+  .rv .rv-sec [data-rv] { transform: none !important; }
+  .rv .rv-sec.is-in .rv-media,
+  .rv .rv-sec.is-in [data-rv] { transition: opacity 600ms linear; transition-delay: 0ms; }
+}
+
+/* =====================================================================
+   2. State of the industry (numbers_r1 b-payoff, revised)
+   ===================================================================== */
+.ind { display: grid; align-items: start; }
+
+.ind-media {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 34%;
+  margin: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ind-media img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 100%; }
+.ind-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--ground) 0%, rgba(8, 8, 7, 0) 45%);
+}
+
+.ind-copy {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-content: start;
+  padding: clamp(112px, 17vh, 184px) var(--datum) 40vh;
+}
+.ind-copy > * { grid-column: 1 / span 6; }
+
+.ind-title {
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 4.2vw, 4.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.018em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+
+.ind-fig { margin-top: clamp(40px, 6.5vh, 72px); }
+.fig-num {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(3.5rem, 5.4vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+.fig-num .u { font-size: 0.45em; letter-spacing: 0; margin-left: 0.1em; }
+.fig-cap {
+  margin-top: 14px;
+  max-width: 44ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.fig-cap .lift { color: var(--cream); }
+
+.ind-more {
+  margin-top: clamp(28px, 4vh, 40px);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 8px;
+}
+.ind-src { font-size: 12px; line-height: 1.6; letter-spacing: 0.02em; color: var(--muted); max-width: 52ch; }
+
+/* The info button: a square (i) with a label, 44px target, hairline only. */
+.info {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  font: 500 13px/1 var(--sans);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.info-i {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  font: 500 12px/1 var(--sans);
+  color: var(--cream);
+  transition: border-color 200ms var(--ease), color 200ms var(--ease);
+}
+.info-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--line-strong);
+  transition: text-decoration-color 200ms var(--ease);
+}
+.info:hover .info-i,
+.info[aria-expanded="true"] .info-i { border-color: var(--champ); color: var(--champ-hi); }
+.info:hover .info-label,
+.info[aria-expanded="true"] .info-label { text-decoration-color: var(--champ); }
+.info:focus-visible { outline: 1px solid var(--champ); outline-offset: 4px; }
+
+/* The tooltip: square, hairline border, on the ground colour so nothing shows through.
+   Desktop: beside the figure, its bottom level with the button. Tablet and phone: opens in place below. */
+.tip {
+  grid-column: 1 / -1;
+  margin-top: 20px;
+  max-width: 760px;
+  border: 1px solid var(--line-strong);
+  background: var(--ground);
+  padding: 4px 24px;
+  position: relative;
+  z-index: 2;
+}
+.tip-list li {
+  padding: 15px 0 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 7.25rem 1fr;
+  column-gap: 20px;
+  align-items: baseline;
+}
+.tip-list li:first-child { border-top: 0; }
+.tip-num {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+.tip-cap { font-size: 15px; line-height: 1.5; color: var(--cream); }
+.tip-src { display: block; padding-top: 2px; font-size: 12px; line-height: 1.5; letter-spacing: 0.02em; color: var(--muted); }
+
+@media (min-width: 1280px) {
+  .tip {
+    position: absolute;
+    grid-column: 7 / -1;
+    grid-row: 1 / 5;
+    left: 0; right: 0; bottom: 0;
+    margin: 0;
+    max-width: none;
+  }
+}
+
+/* With JS the tooltip is closed until asked for; without JS it simply shows.
+   Below 1280px it is in the flow, so closed means not rendered (no reserved space). */
+@media (max-width: 1279px) {
+  .js .tip { display: none; }
+  .js .tip.is-open { display: block; }
+}
+.js .tip {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 250ms var(--ease), transform 300ms var(--ease), visibility 0s linear 300ms;
+}
+.js .tip.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 250ms var(--ease), transform 300ms var(--ease), visibility 0s;
+}
+
+/* =====================================================================
+   3. How it works: Follow one claim (howitworks_r1 B, as built)
+   ===================================================================== */
+.hiw {
+  --pad-top: clamp(112px, 17vh, 184px);
+  padding: var(--pad-top) 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.hiw .grid > * { background: transparent; }
+.hiw h2 {
+  font-family: var(--display);
+  font-size: clamp(2.125rem, 3.5vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--cream);
+}
+.hiw .lede { margin: 28px 0 0; max-width: 34ch; font-size: 17px; line-height: 1.6; color: var(--muted); }
+.hiw .copy { position: relative; z-index: 3; grid-column: 1 / span 6; }
+
+.plate {
+  position: absolute;
+  z-index: 0;
+  left: 0; right: 0; bottom: 0;
+  height: 31%;
+  margin: 0;
+  pointer-events: none;
+  background: var(--ground);
+}
+.plate picture, .plate img { display: block; width: 100%; height: 100%; }
+.plate img { object-fit: cover; object-position: 30% 78%; mix-blend-mode: lighten; }
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #080807 0%, rgba(8, 8, 7, 0.55) 30%, rgba(8, 8, 7, 0) 62%);
+}
+
+.rail {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  column-gap: var(--gutter);
+  margin-top: clamp(72px, 11vh, 128px);
+  padding-top: 36px;
+}
+.rail::before, .rail::after { content: ""; position: absolute; top: 0; left: 0; height: 1px; }
+.rail::before { right: var(--end, 0px); background: var(--line-strong); }
+.rail::after {
+  width: calc(100% - var(--end, 0px));
+  transform: scaleX(var(--p, 1));
+  transform-origin: 0 0;
+  background: var(--champ);
+  transition: transform 1100ms var(--ease);
+}
+.stop { position: relative; padding-right: 12px; }
+.stop::before {
+  content: "";
+  position: absolute;
+  top: -40px; left: 0;
+  width: 9px; height: 9px;
+  border: 1px solid var(--muted);
+  background: var(--ground);
+  transition: border-color 300ms var(--ease);
+}
+.stop.is-on::before { border-color: var(--champ); }
+.stop-when { display: block; font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 10px; }
+.stop-who { display: block; font-size: 15px; line-height: 1.45; color: var(--cream); text-wrap: balance; }
+.rail-end { position: relative; padding-left: 4px; min-width: 64px; }
+.rail-end::before { content: ""; position: absolute; top: -40px; left: 4px; width: 9px; height: 9px; border: 1px solid #8ea176; background: var(--ground); }
+.rail-end .stop-when { visibility: hidden; }
+.paid { display: block; font-size: 15px; color: #8ea176; transition: opacity 500ms var(--ease); }
+.js .hiw:not(.is-done) .paid { opacity: 0; }
+.claim-id { position: absolute; left: 0; top: -70px; font-size: 12.5px; letter-spacing: 0.08em; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   4. Book a demo: The trip (demo_r1 option 1)
+   ===================================================================== */
+.demo { min-height: max(100svh, 640px); }
+.demo-media {
+  position: absolute;
+  z-index: 0;
+  bottom: 0; right: 0;
+  width: 46%;
+  height: 62%;
+  margin: 0;
+  pointer-events: none;
+  background: var(--ground);
+  /* Review fix: no ramp starts above zero, so the plate never shows an edge. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 12%, rgba(0,0,0,.4) 38%, #000 66%), linear-gradient(180deg, transparent 0, transparent 14%, rgba(0,0,0,.4) 38%, #000 64%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, transparent 12%, rgba(0,0,0,.4) 38%, #000 66%), linear-gradient(180deg, transparent 0, transparent 14%, rgba(0,0,0,.4) 38%, #000 64%, #000 90%, transparent 100%);
+  mask-composite: intersect;
+}
+/* Lighten onto the ground: the plate's grey field drops to the page ink, only the route and grid read. */
+.demo-media img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 74%; mix-blend-mode: lighten; }
+.demo-copy {
+  position: relative;
+  z-index: 1;
+  min-height: inherit;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: calc(var(--mast) + 48px) var(--datum) 8vh;
+}
+.demo-title {
+  max-width: 9.5em;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 4.55vw, 4.55rem);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.demo-sub { max-width: 27em; margin: 32px 0 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
+.demo-cta { margin-top: 48px; }
+
+/* =====================================================================
+   Tablet
+   ===================================================================== */
+@media (min-width: 760px) and (max-width: 1279px) {
+  .ind-media { height: 30%; }
+  .ind-copy { padding-bottom: 33vh; }
+}
+@media (min-width: 761px) and (max-width: 1320px) {
+  /* Flow labels (13px floor): keep "Prior authorization" on one line, no one-word last lines. */
+  .rail { column-gap: 12px; }
+  .stop { padding-right: 0; }
+  .stop-who { font-size: 13px; }
+  .stop-when { font-size: 12px; }
+}
+@media (max-width: 1024px) {
+  .hiw .copy { grid-column: 1 / span 8; }
+  .ind-copy > * { grid-column: 1 / span 7; }
+  .ind-copy > .tip { grid-column: 1 / -1; }
+}
+
+/* =====================================================================
+   Phone
+   ===================================================================== */
+@media (max-width: 759px) {
+  .ind-copy { padding: 104px var(--datum) calc(26svh + 24px); }
+  .ind-copy > * { grid-column: 1 / -1; }
+  .ind-title { font-size: clamp(2.2rem, 10vw, 2.75rem); }
+  .fig-num { font-size: clamp(3.25rem, 17vw, 4.25rem); }
+  .fig-cap { font-size: 16px; }
+  .ind-media { height: 30%; }
+  .ind-media img { object-position: 62% 100%; }
+  .tip { margin-top: 16px; padding: 4px 18px; }
+  .tip-list li { grid-template-columns: 1fr; row-gap: 4px; padding: 14px 0 15px; }
+  .tip-num { font-size: 22px; }
+}
+@media (max-width: 760px) {
+  .hiw { --pad-top: 104px; }
+  .hiw h2 { font-size: 2.125rem; }
+  .hiw .lede { font-size: 16px; margin-top: 20px; }
+  .hiw .copy { grid-column: 1 / -1; }
+  .plate { height: 26%; }
+  .rail { grid-template-columns: 1fr; row-gap: 26px; padding: 0 0 0 32px; margin-top: 64px; margin-bottom: 30vh; }
+  .rail::before, .rail::after { top: 4px; left: 4px; width: 1px; right: auto; }
+  .rail::before { bottom: 6px; height: auto; }
+  .rail::after { height: calc(100% - 10px); width: 1px; transform: scaleY(var(--p, 1)); }
+  .stop::before, .rail-end::before { top: 4px; left: -32px; }
+  .stop-when { margin-bottom: 2px; }
+  .rail-end { padding-left: 0; }
+  .rail-end .stop-when { display: none; }
+  .claim-id { position: static; margin-bottom: -6px; }
+}
+@media (max-width: 759px), (max-aspect-ratio: 4/5) {
+  .demo-copy { justify-content: flex-start; padding: calc(var(--mast) + 56px) var(--datum) 0; }
+  .demo-title { font-size: clamp(2.5rem, 10.8vw, 3.4rem); line-height: 1.08; max-width: 100%; }
+  .demo-sub { font-size: 16px; margin-top: 20px; }
+  .demo-cta { margin-top: 32px; }
+  .demo-media {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: 29%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 38%, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-over;
+    mask-image: linear-gradient(180deg, transparent 0, #000 38%, #000 88%, transparent 100%);
+    mask-composite: add;
+  }
+  .demo-media img { object-position: 30% 80%; }
+}
