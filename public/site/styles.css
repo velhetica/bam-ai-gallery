@@ -271,9 +271,9 @@ html:not(.js) .hero-mark {
 
 .foot-h {
   margin: 0 0 18px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: var(--muted);
 }
 
@@ -285,18 +285,19 @@ html:not(.js) .hero-mark {
   align-items: center;
   gap: 10px;
   min-height: 32px;
-  font-size: 14px;
+  font-size: 11px;
   line-height: 1.5;
-  color: var(--cream);
+  letter-spacing: 0.1em;
+  color: var(--muted);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: border-color 300ms var(--ease);
 }
-.foot-col a:hover { border-bottom-color: var(--line-strong); }
+.foot-col a:hover { color: var(--cream); border-bottom-color: var(--line-strong); }
 .foot-col a:focus-visible { outline: 1px solid var(--champ); outline-offset: 4px; }
 
-.foot-col address { font-style: normal; font-size: 14px; line-height: 1.8; color: var(--cream); }
-.foot-col address .tbd { color: var(--muted); }
+.foot-col address { font-style: normal; font-size: 11px; letter-spacing: 0.1em; line-height: 2.2; color: var(--muted); }
+.foot-col address a { min-height: 0; }
 
 .soc-i { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: butt; stroke-linejoin: miter; }
 
@@ -312,13 +313,14 @@ html:not(.js) .hero-mark {
   margin-top: 72px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
   line-height: 1.6;
   color: var(--muted);
 }
 
 .foot-sources summary {
-  color: var(--cream);
+  color: var(--muted);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: border-color 300ms var(--ease);
@@ -326,13 +328,14 @@ html:not(.js) .hero-mark {
 
 .foot-sources summary:hover,
 .foot-sources[open] summary {
+  color: var(--cream);
   border-bottom-color: var(--line-strong);
 }
 
 .foot-legal {
   margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  letter-spacing: 0.1em;
 }
 
 /* Sources: a native disclosure; the list opens below the whole row. */
@@ -356,8 +359,9 @@ html:not(.js) .hero-mark {
   list-style: decimal outside;
   padding-left: 1.5em;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
 }
 
 .source-list li + li {
@@ -402,6 +406,7 @@ html:not(.js) .hero-mark {
   .foot-mark { grid-column: 1 / -1; }
   .foot-cols { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .foot-row { margin-top: 56px; }
+  .foot-col a { min-height: 40px; }
 
   .field span,
   .field span:last-child {
