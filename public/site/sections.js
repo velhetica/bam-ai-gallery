@@ -1,5 +1,5 @@
 /* Homepage sections: pinned background crossfade, scroll entrance (type fades up from black),
-   the (i) source notes, and the how-it-works claims. The page reads fully without this file. */
+   the (i) source notes, and the how-it-works chase. The page reads fully without this file. */
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -22,70 +22,69 @@
   var rail = hiw && hiw.querySelector(".rail");
   var stops = hiw ? hiw.querySelectorAll(".stop") : [];
   var railEnd = hiw && hiw.querySelector(".rail-end");
-  var ids = hiw ? hiw.querySelectorAll(".cid") : [];
-  var engine = !!(hiw && rail && !still && root.classList.contains("rv"));
+  var track = hiw && hiw.querySelector(".track");
+  var engine = !!(hiw && rail && track && !still && root.classList.contains("rv"));
   if (engine) {
-    stops.forEach(function (e) { e.classList.remove("is-on"); });
-    hiw.classList.remove("is-done");
-    ids.forEach(function (e) { e.classList.remove("is-on"); });
+    stops.forEach(function (e) { e.classList.remove("is-on"); e._n = 0; });
     root.classList.add("claims");
   }
 
-  /* Several claims move at once: a new claim starts when the lead claim is about halfway.
-     Time only runs while the section is on screen. Step = one stop; the line takes 1.1s to get there. */
-  var STEP = 1300, REACH = 1000, GAP = 4300, N = stops.length, claims = [], started = 0, nextId = 313, tNow = 0, timer = 0, last = 0;
-  function posFor(k) {
+  /* The chase: gold pulses travel the one hairline. A pulse hits a dot: the square fills gold and beats,
+     the glyph draws and the text lights. At the next dot the previous one goes back to hollow and grey.
+     A new pulse starts once the last one has passed two dots, so two chase at once. Time only runs while
+     the section is on screen. */
+  var STEP = 1800, TRAVEL = 1300, SPAWN = 3 * STEP, PW = 56;
+  var N = stops.length, pulses = [], started = 0, tNow = 0, timer = 0, last = 0, hiwVisible = false, hiwStart = 0;
+  function headFor(k) {            // where the pulse head sits for waypoint k, along the line
     var mobile = window.innerWidth <= 760;
     var target = k < N ? stops[k] : railEnd;
     var r = rail.getBoundingClientRect(), t = target.getBoundingClientRect();
-    var endPx = parseFloat(rail.style.getPropertyValue("--end")) || 0;
-    var p;
-    if (mobile) {
-      var padB = parseFloat(getComputedStyle(rail).paddingBottom) || 0;
-      p = (t.top + 4 - r.top) / Math.max(1, r.height - padB - 10);
-    } else {
-      p = (t.left + (k < N ? 4 : 4) - r.left) / Math.max(1, r.width - endPx);
+    var c = (k < N ? 0 : 4) + 4.5;
+    return mobile ? (t.top + 4 + 4.5) - (r.top + 4) : (t.left + c) - r.left;
+  }
+  function light(k, on) {
+    if (k < 0) return;
+    if (k >= N) {
+      railEnd.classList.toggle("is-hit", on);
+      return;
     }
-    return Math.min(1, Math.max(0, p));
+    var s = stops[k]; s._n = Math.max(0, (s._n || 0) + (on ? 1 : -1));
+    s.classList.toggle("is-on", s._n > 0);
+  }
+  function arrive(p, k) {
+    if (k > 0) light(k - 1, false);
+    light(k, true);
+    if (k >= N) setTimeout(function () { light(N, false); }, 1400);
   }
   function spawn() {
-    var lane = started % 2, el = document.createElement("i");
-    el.className = "cl cl-" + lane;
-    el.style.setProperty("--p", 0);
-    rail.appendChild(el);
-    var id = ids[lane];
-    if (id) { id.querySelector("b").textContent = "CLAIM 2027-0" + nextId; id.classList.add("is-on"); }
-    claims.push({ el: el, id: id, start: tNow, step: -1 });
-    started++; nextId++;
+    var el = document.createElement("i");
+    el.className = "pulse";
+    el.style.setProperty("--t", -PW - 24 + "px");
+    track.appendChild(el);
+    pulses.push({ el: el, start: tNow, step: -1 });
+    started++;
     void el.offsetWidth;
   }
-  function advance(c, k) {
-    c.el.style.setProperty("--p", posFor(k).toFixed(4));
-    if (k < N) {
-      setTimeout(function () { stops[k].classList.add("is-on"); }, REACH);
-    } else {
-      setTimeout(function () { hiw.classList.add("is-done"); }, REACH);
-    }
+  function advance(p, k) {
+    p.el.style.setProperty("--t", (headFor(k) - PW).toFixed(1) + "px");
+    setTimeout(function () { arrive(p, k); }, TRAVEL);
   }
   function tick() {
     var now = performance.now(); tNow += Math.min(250, now - last); last = now;
-    if (tNow >= started * GAP) spawn();
-    for (var i = claims.length - 1; i >= 0; i--) {
-      var c = claims[i], k = Math.floor((tNow - c.start) / STEP);
-      while (c.step < Math.min(k, N)) { c.step++; advance(c, c.step); }
-      if (tNow - c.start > (N + 1) * STEP + 600 && !c.fading) {
-        c.fading = true; c.el.style.opacity = 0; if (c.id) c.id.classList.remove("is-on");
-      }
-      if (tNow - c.start > (N + 1) * STEP + 1700) { c.el.remove(); claims.splice(i, 1); }
+    if (tNow >= started * SPAWN) spawn();
+    for (var i = pulses.length - 1; i >= 0; i--) {
+      var p = pulses[i], k = Math.floor((tNow - p.start) / STEP);
+      while (p.step < Math.min(k, N)) { p.step++; advance(p, p.step); }
+      var done = p.start + N * STEP + TRAVEL + 500;
+      if (tNow > done && !p.fading) { p.fading = true; p.el.style.opacity = 0; }
+      if (tNow > done + 900) { p.el.remove(); pulses.splice(i, 1); }
     }
   }
   function runClaims(on) {
     clearInterval(timer);
     if (on) { last = performance.now(); timer = setInterval(tick, 100); }
   }
-  var hiwStart = 0;
   function startClaims() { hiwStart = 1; runClaims(hiwVisible); }
-  var hiwVisible = false;
 
   /* ---------- 2. Scroll entrance: each section fades up from black once ---------- */
   var secs = document.querySelectorAll(".rv-sec");
@@ -166,6 +165,45 @@
       if (!openBtn) return;
       if (e.target.closest(".src") || tipOf(openBtn).contains(e.target)) return;
       pinnedBtn = null; set(openBtn, false);
+    });
+  }
+
+  /* ---------- 4. Book a demo form: validate, compose a mailto, show a quiet thanks ---------- */
+  var form = document.getElementById("demo-form");
+  if (form) {
+    var fields = [
+      { id: "df-name", msg: "Please enter your name." },
+      { id: "df-practice", msg: "Please enter your practice name." },
+      { id: "df-email", msg: "Please enter a valid email address.", email: true }
+    ];
+    var showErr = function (f, bad) {
+      var el = document.getElementById(f.id), err = document.getElementById(f.id + "-err");
+      el.setAttribute("aria-invalid", bad ? "true" : "false");
+      err.textContent = bad ? f.msg : "";
+    };
+    var isBad = function (f) {
+      var v = document.getElementById(f.id).value.trim();
+      return !v || (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v));
+    };
+    fields.forEach(function (f) {
+      document.getElementById(f.id).addEventListener("input", function () {
+        if (this.getAttribute("aria-invalid") === "true") showErr(f, isBad(f));
+      });
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var firstBad = null;
+      fields.forEach(function (f) { var bad = isBad(f); showErr(f, bad); if (bad && !firstBad) firstBad = f; });
+      if (firstBad) { document.getElementById(firstBad.id).focus(); return; }
+      var val = function (id) { return document.getElementById(id).value.trim(); };
+      var spec = form.querySelector("input[name=Specialty]:checked");
+      var practice = val("df-practice");
+      var body = "Name: " + val("df-name") + "\r\nPractice: " + practice + "\r\nEmail: " + val("df-email") +
+        "\r\nPhone: " + (val("df-phone") || "(not given)") + "\r\nSpecialty: " + (spec ? spec.value : "(not given)") + "\r\n";
+      var href = "mailto:chris@bam.ai?subject=" + encodeURIComponent("Demo request: " + practice) + "&body=" + encodeURIComponent(body);
+      form.classList.add("is-sent");
+      form.querySelector(".df-thanks").hidden = false;
+      window.location.href = href;
     });
   }
 })();
