@@ -492,6 +492,285 @@
   color: var(--hero-moss);
 }
 
+/* 4. Booth: the approved tradeshow app screen, on a fixed 393 x 852 pt artboard
+   (hero.js scales it uniformly into the glass). Units inside .bo-board are pt.
+   Type sizes match the reference cap heights (Montserrat cap = 0.70em). */
+.hero[data-ui="booth"] .screen {
+  background: var(--hero-ground);
+}
+
+.hero .ph-booth {
+  --bpx: calc(var(--px) / 0.79898); /* one rendered px, in artboard units (BOOTH_K in hero.js) */
+}
+
+.hero .bo-board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 393px;
+  height: 852px;
+  transform-origin: 0 0;
+}
+
+.hero .bo-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero .bo-t {
+  position: absolute;
+  top: 0;
+  margin: 0;
+  font-family: var(--hero-sans);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-wrap: nowrap;
+  color: var(--hero-cream);
+}
+
+.hero .bo-probe {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+
+.hero .bo-muted { color: var(--hero-muted); }
+.hero .bo-time { font-size: 17px; font-weight: 500; }
+.hero .bo-h { font-size: 19.5px; font-weight: 500; }
+.hero .bo-row { font-size: 16px; }
+.hero .bo-sub { font-size: 13px; }
+
+/* The figure: one plain text run of Canela Light, set solid. hero.js sets the
+   size (55pt digits) and left ($ ink at x24) and, only if the 0s would touch,
+   a hairline of positive tracking (<= 0.01em). */
+.hero .bo-amount {
+  font-family: var(--hero-display);
+  font-weight: 300;
+  font-size: 80px;
+  letter-spacing: 0; /* never negative */
+  font-kerning: normal;
+  font-variant-numeric: lining-nums; /* proportional; never tabular */
+}
+
+.hero .bo-island {
+  position: absolute;
+  left: 133.5px;
+  top: 11px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.hero .bo-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 393px;
+  height: 852px;
+  overflow: visible;
+}
+
+.hero .bo-glyph { fill: var(--hero-cream); }
+.hero .bo-nub { opacity: 0.4; }
+
+.hero .bo-batt {
+  fill: none;
+  stroke: var(--hero-cream);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
+.hero .bo-stroke {
+  fill: none;
+  stroke: var(--hero-cream);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero .bo-dot {
+  position: absolute;
+  left: 21px; /* x21..31.5 */
+  top: 192.68px; /* centred on Paid's cap band: baseline 203, cap 10.15 */
+  width: 10.5px;
+  height: 10.5px;
+  border-radius: 50%;
+  background: var(--hero-moss);
+}
+
+.hero .bo-rule {
+  position: absolute;
+  height: var(--bpx);
+  background: rgba(233, 226, 210, 0.12);
+}
+
+.hero .bo-card {
+  position: absolute;
+  left: 14px;
+  top: 498px;
+  width: 364px;
+  height: 280px;
+  border-radius: 12px;
+  background: rgba(24, 23, 20, 0.3); /* Stone at 30%: a barely-there tint, as in the reference */
+}
+
+.hero .bo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--bpx) solid rgba(233, 226, 210, 0.075);
+  border-radius: inherit;
+}
+
+.hero .bo-card .bo-inner {
+  left: 7.8px;
+  width: 348.2px;
+  background: rgba(233, 226, 210, 0.075);
+}
+
+.hero .bo-ring,
+.hero .bo-tick {
+  fill: none;
+  stroke: var(--hero-moss);
+  stroke-width: max(1.4px, var(--bpx));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 0;
+}
+
+.hero .bo-home {
+  position: absolute;
+  left: 50%;
+  border-radius: 3px;
+  background: var(--hero-cream);
+}
+
+/* Booth build (r4): a page building, not a mask revealing. Armed by hero.js;
+   without .is-armed (no JS, reduced motion) every rule below leaves the
+   finished screen. Only transform, opacity, colour and stroke animate. */
+
+/* Words: present from frame one, greyed (Muted at 50%), lit in place.
+   r5: every booth duration below is half of r4. */
+.hero .ph-booth .bo-g {
+  transition:
+    color 300ms var(--hero-ease),
+    opacity 300ms var(--hero-ease),
+    background-color 300ms var(--hero-ease);
+}
+.hero .ph-booth .bo-fast { transition-duration: 200ms; }
+.hero .ph-booth .bo-slow { transition-duration: 750ms; }
+.hero .ph-booth .bo-step { transition-duration: 250ms; } /* Activity rows */
+
+.hero .ph-booth.is-armed .bo-g:not(.is-lit) {
+  color: var(--hero-muted);
+  opacity: 0.5;
+}
+.hero .ph-booth.is-armed .bo-dot.bo-g:not(.is-lit) {
+  background-color: var(--hero-muted);
+}
+
+/* Claim status: "In progress" crossfades in place to "Complete". */
+.hero .ph-booth .bo-wip.is-gone,
+.hero .ph-booth:not(.is-armed) .bo-wip { opacity: 0; }
+.hero .ph-booth .bo-swap { transition: opacity 200ms var(--hero-ease); }
+.hero .ph-booth.is-armed .bo-swap:not(.is-on) { opacity: 0; }
+
+/* The money block is simply not there yet; the lower layer sits pulled up by D. */
+.hero .ph-booth .bo-money { transition: opacity 300ms var(--hero-ease); }
+.hero .ph-booth.is-armed .bo-money:not(.is-on) { opacity: 0; }
+
+.hero .ph-booth .bo-lower {
+  transition: transform 400ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.hero .ph-booth.is-armed .bo-lower:not(.is-on) {
+  transform: translate3d(0, calc(-1 * var(--bo-d, 156.5px)), 0);
+}
+
+/* Checks: empty outline -> in-progress bar -> drawn circle + tick. */
+.hero .bo-slot {
+  fill: none;
+  stroke: var(--hero-moss);
+  stroke-width: max(1.4px, var(--bpx));
+  opacity: 0;
+  transition: opacity 450ms var(--hero-ease);
+}
+.hero .ph-booth.is-armed .bo-slot:not(.is-off) { opacity: 0.25; }
+
+.hero .bo-bar {
+  position: absolute;
+  width: 44px;
+  height: var(--bpx);
+  margin-top: calc(var(--bpx) / -2);
+  background: var(--hero-moss);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition:
+    transform 350ms cubic-bezier(0.3, 0.1, 0.6, 1),
+    opacity 225ms var(--hero-ease);
+}
+.hero .ph-booth.is-armed .bo-bar { opacity: 1; }
+.hero .ph-booth .bo-bar.is-run { transform: scaleX(1); }
+.hero .ph-booth.is-armed .bo-bar.is-done { opacity: 0; }
+
+/* Track under the in-progress bar: static Moss at 0.18, same 1px, 44pt,
+   square ends, so the fill visibly travels along something. */
+.hero .bo-track {
+  position: absolute;
+  width: 44px;
+  height: var(--bpx);
+  margin-top: calc(var(--bpx) / -2);
+  background: var(--hero-moss);
+  opacity: 0;
+  transition: opacity 225ms var(--hero-ease);
+}
+.hero .ph-booth.is-armed .bo-track.is-run:not(.is-done) { opacity: 0.18; }
+
+.hero .ph-booth .bo-ring,
+.hero .ph-booth .bo-tick {
+  transition:
+    stroke-dashoffset 225ms var(--hero-ease),
+    opacity 60ms linear;
+}
+/* The tick starts 100ms into the ring and lands with it (resolve = 225ms). */
+.hero .ph-booth .bo-tick { transition-duration: 125ms, 60ms; }
+.hero .ph-booth.is-armed .bo-ring:not(.is-on),
+.hero .ph-booth.is-armed .bo-tick:not(.is-on) {
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+/* Reset: one 0.7s crossfade back to the working state. Strokes and bars
+   fade, then snap back undrawn once invisible (never un-draw on screen). */
+.hero .ph-booth.is-resetting .bo-g,
+.hero .ph-booth.is-resetting .bo-swap,
+.hero .ph-booth.is-resetting .bo-money,
+.hero .ph-booth.is-resetting .bo-slot {
+  transition-duration: 700ms;
+}
+.hero .ph-booth.is-resetting .bo-lower {
+  transition-duration: 700ms;
+}
+.hero .ph-booth.is-resetting .bo-ring,
+.hero .ph-booth.is-resetting .bo-tick {
+  transition:
+    opacity 700ms var(--hero-ease),
+    stroke-dashoffset 0s linear 700ms;
+}
+.hero .ph-booth.is-resetting .bo-bar {
+  transition:
+    transform 0s linear 700ms,
+    opacity 0s linear 700ms;
+}
+
+
 /* ---------- Copy ---------- */
 
 .hero-copy {

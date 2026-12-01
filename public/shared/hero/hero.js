@@ -2,8 +2,9 @@
    - Scales the photo stage to cover the hero (never past cover), anchored so the phone is always whole
      (desktop: right-centre; mobile/portrait: bottom-centre).
    - Maps a 320 x 800 logical screen onto the photo's glass with a matrix3d homography.
-   - Builds one of three screen interfaces from <section class="hero" data-ui="...">:
-     statement | ledger | route, and runs the Submitted / Authorized / Paid loop.
+   - Builds one of the screen interfaces from <section class="hero" data-ui="...">:
+     statement | ledger | route run the Submitted / Authorized / Paid loop;
+     booth reproduces the approved tradeshow app screen and runs its own build loop.
    Copy on the screen is fixed and verbatim; nothing else is drawn on it. */
 (function () {
   "use strict";
@@ -41,8 +42,6 @@
 
   var LABEL = "CLAIM 2027-0313";
   var STATES = ["Submitted", "Authorized", "Paid"];
-  var NOTE = "Illustrative claim";
-
   var T = { wake: 1100, move: 700, hold: 2200, holdPaid: 3000, fadeOut: 650, fadeIn: 750 };
   var EASE = "cubic-bezier(.2,.7,.1,1)";
 
@@ -183,6 +182,7 @@
     var oy = c.ty + ((f.t + f.b) / 2) * c.s;
     hero.style.setProperty("--hero-ox", Math.min(ox, W * 0.8).toFixed(1) + "px");
     hero.style.setProperty("--hero-oy", oy.toFixed(1) + "px");
+
   }
 
   /* Desktop: the headline lives in the dark left of the phone, never across it. */
@@ -243,7 +243,6 @@
     wrap.setAttribute("data-in", "");
     wrap.appendChild(el("p", "scr-label", LABEL));
     var body = ui(wrap);
-    wrap.appendChild(el("p", "scr-foot", NOTE));
     return { el: wrap, go: body.go, fit: body.fit || function () {} };
   }
 
@@ -389,11 +388,441 @@
     };
   }
 
-  var builders = { statement: statement, ledger: ledger, route: route };
+  /* 4. Booth: the approved tradeshow app screen (Figma 369:63), reproduced on a
+     fixed 393 x 852 pt artboard and scaled uniformly into the glass. Coordinates
+     below are reference positions in pt (measured from the 3x export).
+     r4: a page building, not a mask revealing. Every word is on the page from
+     frame one, greyed; the money block is absent (zero height: everything below
+     it sits pulled up by D). Each Activity row lights, runs a thin in-progress
+     bar, and lands its check. Then the status flips to Complete, the page
+     pushes down to open the money block, and the figure counts up. */
+  var BOOTH_K = (SW - 2 * BLEED) / 393; /* the glass inside the bled screen box */
+
+  function booth() {
+    var wrap = el("div", "screen-ui ph-booth");
+    wrap.setAttribute("data-in", "");
+    var board = el("div", "bo-board");
+    board.style.transform = "translate3d(" + BLEED + "px," + BLEED + "px,0) scale(" + BOOTH_K.toFixed(5) + ")";
+    wrap.appendChild(board);
+
+    var texts = [];
+
+    function text(parent, cls, words, x, b, right) {
+      var p = el("p", "bo-t " + cls, words);
+      var probe = el("span", "bo-probe");
+      probe.setAttribute("aria-hidden", "true");
+      p.appendChild(probe);
+      if (right) p.style.right = x + "px"; else p.style.left = x + "px";
+      p._b = b;
+      p._probe = probe;
+      texts.push(p);
+      parent.appendChild(p);
+      return p;
+    }
+
+    /* A word that starts greyed and lights in place (colour/opacity only). */
+    function grey(n, extra) {
+      n.classList.add("bo-g");
+      if (extra) n.classList.add(extra);
+      return n;
+    }
+
+    function rule(parent, y, x, w, cls) {
+      var r = el("div", "bo-rule" + (cls ? " " + cls : ""));
+      r.style.top = y + "px";
+      if (x != null) { r.style.left = x + "px"; r.style.width = w + "px"; }
+      parent.appendChild(r);
+      return r;
+    }
+
+    function svgLayer(parent) {
+      var s = svg("svg", { "class": "bo-svg", viewBox: "0 0 393 852", width: "393", height: "852", "aria-hidden": "true" });
+      parent.appendChild(s);
+      return s;
+    }
+
+    /* ---- Chrome: present throughout ---- */
+    var chrome = el("div", "bo-layer bo-chrome");
+    board.appendChild(chrome);
+    text(chrome, "bo-time", "9:41", 41, 34);
+    chrome.appendChild(el("div", "bo-island"));
+    var cs = svgLayer(chrome);
+    /* Signal: four bars, bottom-aligned. */
+    [4, 6.3, 8.6, 11].forEach(function (h, i) {
+      cs.appendChild(svg("rect", { "class": "bo-glyph", x: 286.5 + i * 4.6, y: 34.5 - h, width: 3, height: h, rx: 0.8 }));
+    });
+    /* Wi-Fi: three 90-degree sectors around one point. */
+    function sector(cx, cy, r0, r1) {
+      var a0 = -0.75 * Math.PI, a1 = -0.25 * Math.PI;
+      function p(r, a) { return (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2); }
+      var arc = "A" + r1 + " " + r1 + " 0 0 1 " + p(r1, a1);
+      if (!r0) return "M" + cx + " " + cy + "L" + p(r1, a0) + arc + "Z";
+      return "M" + p(r1, a0) + arc + "L" + p(r0, a1) + "A" + r0 + " " + r0 + " 0 0 0 " + p(r0, a0) + "Z";
+    }
+    [[0, 3.4], [5, 7.8], [9.4, 12]].forEach(function (r) {
+      cs.appendChild(svg("path", { "class": "bo-glyph", d: sector(322.5, 35, r[0], r[1]) }));
+    });
+    /* Battery: outline, full charge, nub. */
+    cs.appendChild(svg("rect", { "class": "bo-batt", x: 339.5, y: 23.3, width: 22.5, height: 11, rx: 3.4 }));
+    cs.appendChild(svg("rect", { "class": "bo-glyph", x: 341.5, y: 25.3, width: 18.5, height: 7, rx: 1.8 }));
+    cs.appendChild(svg("rect", { "class": "bo-glyph bo-nub", x: 363, y: 27.3, width: 1.6, height: 3.6, rx: 0.8 }));
+    /* Nav: back chevron, ellipsis. */
+    cs.appendChild(svg("path", { "class": "bo-stroke", d: "M25.8 67.9 L17 75.8 L25.8 83.7" }));
+    [356.8, 362.6, 368.4].forEach(function (x) {
+      cs.appendChild(svg("circle", { "class": "bo-glyph", cx: x, cy: 76.7, r: 1.95 }));
+    });
+    /* (The reference's "BAM AI" wordmark slot, y103-116, stays empty: one wordmark per frame.) */
+
+    /* ---- Content ---- */
+    var content = el("div", "bo-layer bo-content");
+    board.appendChild(content);
+
+    /* Working layout: the first hairline sits under "Claim details" with the
+       gap it has under "Payment received" in the reference (ink bottom y312 to
+       hairline y340.8). D is the money block's height. */
+    var HAIR = 340.8;
+    var D = HAIR - (155.5 + (HAIR - 312));
+    wrap.style.setProperty("--bo-d", D.toFixed(2) + "px");
+
+    /* "Claim details" never moves. */
+    var details = grey(text(content, "bo-muted", "Claim details", 20.5, 155.5));
+
+    /* Money block: at its reference place, opacity 0 until the push opens it.
+       Each item sits in its own layer whose opacity follows the lower layer
+       (see clearance), so nothing is ever drawn under a moving line. */
+    var money = el("div", "bo-layer bo-money");
+    content.appendChild(money);
+    function slot(bottom) {
+      var s = el("div", "bo-layer");
+      s._bottom = bottom; /* ink bottom, pt */
+      money.appendChild(s);
+      return s;
+    }
+    var mPaid = slot(204);
+    var dot = grey(el("span", "bo-dot"));
+    mPaid.appendChild(dot);
+    var paid = grey(text(mPaid, "", "Paid", 44.5, 203)); /* ink starts at x44.5 (see fitPaid) */
+    var mAmt = slot(292);
+    var amount = grey(text(mAmt, "bo-amount", "", 24, 281), "bo-slow");
+    var fig = el("span", "bo-fig");
+    amount.insertBefore(fig, amount._probe);
+    var mRec = slot(313);
+    var received = grey(text(mRec, "bo-muted", "Payment received", 21.5, 309));
+    var slots = [mPaid, mAmt, mRec];
+
+    /* Lower layer: everything below the money block. Working: translateY(-D). */
+    var lower = el("div", "bo-layer bo-lower");
+    content.appendChild(lower);
+    rule(lower, HAIR, 19.5, 352.3);
+    var statusKey = grey(text(lower, "bo-muted", "Claim status", 21.5, 373.3));
+    var wip = grey(text(lower, "bo-wip", "In progress", 25.5, 373.3, true), "bo-fast");
+    var complete = text(lower, "bo-swap", "Complete", 25.5, 373.3, true);
+    var payKey = grey(text(lower, "bo-muted", "Payment", 21.5, 407.5)); /* lights with Claim status */
+    var posted = grey(text(lower, "", "Posted", 25.5, 407.5, true), "bo-fast");
+    rule(lower, 435, 19.5, 352.3);
+    var activity = grey(text(lower, "bo-h", "Activity", 21.5, 476));
+
+    var CARD = { y: 498, h: 280 };
+    var card = el("div", "bo-card");
+    lower.appendChild(card);
+    var ROWS = [
+      { t: "Eligibility verified", b: 533.5, cy: 528.6, end: 561.7 },
+      { t: "Prior authorization approved", b: 601.5, cy: 596, end: 630.6 },
+      { t: "Claim submitted", s: "Scrubbed and submitted.", b: 662.5, sb: 682, cy: 665.5, end: 702.4 },
+      { t: "Appeal recovered", s: "Denial caught. Appeal filed.", b: 737, sb: 756, cy: 739.8, end: CARD.y + CARD.h }
+    ];
+    ROWS.slice(0, 3).forEach(function (r) { rule(card, r.end - CARD.y, null, null, "bo-inner"); });
+
+    var ks = svgLayer(lower);
+    var rows = ROWS.map(function (r) {
+      var words = [grey(text(lower, "bo-row", r.t, 30, r.b), "bo-step")];
+      if (r.s) words.push(grey(text(lower, "bo-muted bo-sub", r.s, 30, r.sb), "bo-step"));
+      var cx = 349.5, cy = r.cy;
+      var empty = svg("circle", { "class": "bo-slot", cx: cx, cy: cy, r: 9 });
+      var ring = svg("circle", {
+        "class": "bo-ring", cx: cx, cy: cy, r: 9, pathLength: 100,
+        transform: "rotate(-90 " + cx + " " + cy + ")"
+      });
+      var tick = svg("path", {
+        "class": "bo-tick", pathLength: 100,
+        d: "M" + (cx - 4.6) + " " + (cy + 0.2) + " L" + (cx - 1.3) + " " + (cy + 3.6) + " L" + (cx + 4.9) + " " + (cy - 3.8)
+      });
+      ks.appendChild(empty);
+      ks.appendChild(ring);
+      ks.appendChild(tick);
+      /* In-progress bar: 1px, square ends, ~44pt, centred on the check's centre,
+         drawn over a faint static track of the same size. */
+      var track = el("div", "bo-track");
+      track.style.left = (cx - 22).toFixed(2) + "px";
+      track.style.top = cy + "px";
+      lower.appendChild(track);
+      var bar = el("div", "bo-bar");
+      bar.style.left = (cx - 22).toFixed(2) + "px";
+      bar.style.top = cy + "px";
+      lower.appendChild(bar);
+      return { words: words, empty: empty, ring: ring, tick: tick, bar: bar, track: track };
+    });
+
+    /* Home indicator: outside the artboard, anchored to the glass bottom. */
+    var home = el("div", "bo-home");
+    home.style.width = (139 * BOOTH_K).toFixed(2) + "px";
+    home.style.height = (5 * BOOTH_K).toFixed(2) + "px";
+    home.style.marginLeft = (-139 * BOOTH_K / 2).toFixed(2) + "px";
+    home.style.bottom = (17 * BOOTH_K + BLEED).toFixed(2) + "px";
+    wrap.appendChild(home);
+
+    /* ---- States ---- */
+    /* The finished screen, as [node, class] pairs; the working state has none of them. */
+    var FINISHED = [
+      [details, "is-lit"], [statusKey, "is-lit"], [wip, "is-lit"], [wip, "is-gone"], [complete, "is-on"],
+      [payKey, "is-lit"], [posted, "is-lit"], [activity, "is-lit"],
+      [money, "is-on"], [lower, "is-on"],
+      [dot, "is-lit"], [paid, "is-lit"], [amount, "is-lit"], [received, "is-lit"]
+    ];
+    rows.forEach(function (r) {
+      r.words.forEach(function (w) { FINISHED.push([w, "is-lit"]); });
+      FINISHED.push([r.empty, "is-off"], [r.bar, "is-run"], [r.bar, "is-done"], [r.track, "is-run"], [r.track, "is-done"], [r.ring, "is-on"], [r.tick, "is-on"]);
+    });
+
+    function add(n, c) { n.classList.add(c); }
+    function lit(list) { list.forEach(function (n) { add(n, "is-lit"); }); }
+    function setAll(on) {
+      FINISHED.forEach(function (p) { p[0].classList.toggle(p[1], on); });
+    }
+
+    /* Clearance: a money item is visible only once the first hairline of the
+       lower layer has passed below its ink, so text never overlaps text. */
+    function lowerY() {
+      var t = getComputedStyle(lower).transform;
+      if (!t || t === "none") return 0;
+      var m = t.match(/matrix(3d)?\(([^)]+)\)/);
+      if (!m) return 0;
+      var v = m[2].split(",");
+      return parseFloat(m[1] ? v[13] : v[5]) || 0;
+    }
+    function clearance() {
+      var y = HAIR + lowerY();
+      slots.forEach(function (s) {
+        var c = Math.max(0, Math.min(1, (y - s._bottom - 6) / 16));
+        s.style.opacity = c === 1 ? "" : c.toFixed(3);
+      });
+    }
+    var pumpRaf = 0;
+    function pump(ms) {
+      cancelAnimationFrame(pumpRaf);
+      var end = performance.now() + ms;
+      (function frame() {
+        clearance();
+        if (performance.now() < end) pumpRaf = requestAnimationFrame(frame);
+      })();
+    }
+
+    /* ---- The figure: one plain text run, Canela's natural spacing ----
+       The left edge is fixed at x24; the width changes with the value. */
+    var shown = -1;
+
+    function setAmount(n) {
+      if (n === shown) return;
+      shown = n;
+      fig.textContent = "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    var countRaf = 0;
+    function count(ms) {
+      cancelAnimationFrame(countRaf);
+      var t0 = performance.now();
+      (function frame() {
+        var p = Math.min(1, (performance.now() - t0) / ms);
+        var e = 1 - Math.pow(1 - p, 3);
+        setAmount(Math.round(14500 * e));
+        if (p < 1) countRaf = requestAnimationFrame(frame);
+      })();
+    }
+
+    /* ---- Fit: exact baselines, and the amount matched to the reference ---- */
+    function fitAmount() {
+      var ctx = document.createElement("canvas").getContext("2d");
+      if (!ctx || !ctx.measureText) return;
+      var fam = getComputedStyle(amount).fontFamily;
+      /* Canvas would silently measure a fallback face before Canela loads. */
+      if (document.fonts && document.fonts.check && !document.fonts.check("300 100px " + fam)) return;
+      ctx.font = "300 100px " + fam;
+      /* Digit cap height from the flat-topped figures only: no $ overshoot, no
+         round-figure overshoot, no comma. Canvas cannot apply lining-nums, so if
+         it returns short (old-style) figures, fall back to the cap height. */
+      var h = ctx.measureText("14").actualBoundingBoxAscent;
+      var cap = ctx.measureText("H").actualBoundingBoxAscent;
+      var lining = !(cap && h < 0.85 * cap);
+      if (!lining) h = cap;
+      if (!h || !isFinite(h)) return;
+      var size = 100 * 55 / h; /* digits 55pt tall (y226-281) */
+      ctx.font = "300 " + size.toFixed(2) + "px " + fam;
+      if ("fontKerning" in ctx) ctx.fontKerning = "normal";
+      amount.style.fontSize = size.toFixed(2) + "px";
+
+      /* Left edge: the $'s ink starts at x24 (pt == px on the artboard). */
+      var mD = ctx.measureText("$");
+      if (!isFinite(mD.actualBoundingBoxLeft)) return;
+      amount.style.left = (24 + mD.actualBoundingBoxLeft).toFixed(2) + "px";
+
+      /* Set solid: letter-spacing 0, unless the two 0s of "$14,500" would
+         touch. Ink gap = second 0's ink left - first 0's ink right, with the
+         second 0's origin taken from the kerned "00" advance. */
+      var m0 = ctx.measureText("0"), m00 = ctx.measureText("00");
+      var gap = (m00.width - m0.width) - m0.actualBoundingBoxLeft - m0.actualBoundingBoxRight;
+      var ls = 0;
+      if (isFinite(gap) && gap <= 0) {
+        /* Smallest positive tracking that opens one rendered px, capped at 0.01em. */
+        var r = board.getBoundingClientRect();
+        var hair = r.width > 0 ? 393 / r.width : 0.5; /* one CSS px, in pt */
+        ls = Math.min(0.01 * size, -gap + hair);
+      }
+      amount.style.letterSpacing = ls > 0 ? ls.toFixed(3) + "px" : "0";
+    }
+
+    /* "Paid": place the P's ink (not its side bearing) at x44.5. */
+    function fitPaid() {
+      var ctx = document.createElement("canvas").getContext("2d");
+      if (!ctx || !ctx.measureText) return;
+      var cs = getComputedStyle(paid);
+      ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+      var l = ctx.measureText("P").actualBoundingBoxLeft;
+      if (!isFinite(l)) return;
+      paid.style.left = (44.5 + l).toFixed(2) + "px";
+    }
+
+    function fit() {
+      fitAmount();
+      fitPaid();
+      texts.forEach(function (p) {
+        var off = p._probe.offsetTop;
+        if (off > 0) p.style.top = (p._b - off).toFixed(2) + "px";
+      });
+    }
+
+    /* ---- Timeline (ms). One thing moves at a time. ---- */
+    /* r5: every duration is half of r4 (one loop ~11s). */
+    var LEAD = 350;                     /* after the screen wakes */
+    var WAKE = 600;                     /* frame one holds as a static page; then headings, both status keys + "In progress" light (300) */
+    var R0 = WAKE + 300 + 175;
+    var STEP = 250 + 350 + 225;         /* text 250, bar 350, resolve 225 (ring 225; tick 125 from +100) */
+    var ROW = STEP + 150;               /* pause 150: ~1.0s a row */
+    var FLIP = R0 + 3 * ROW + STEP + 250;
+    var PUSH = FLIP + 200 + 200;        /* flip 200, pause 200 */
+    var COUNT = PUSH + 400;             /* push 400 */
+    var LIGHT = COUNT + 750;            /* count 750 */
+    var RECV = LIGHT + 300;
+    var BUILT = RECV + 300;
+    var HOLD = 3000, RESET = 700, REST = 400;
+
+    var timers = [], running = false, played = false;
+
+    function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+    function clear() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      cancelAnimationFrame(countRaf);
+      cancelAnimationFrame(pumpRaf);
+    }
+
+    function instant(fn) {
+      wrap.classList.add("is-instant");
+      fn();
+      void wrap.offsetWidth;
+      clearance();
+      wrap.classList.remove("is-instant");
+    }
+
+    /* Working state, at once (before the screen wakes, and between loops). */
+    function arm() {
+      instant(function () {
+        wrap.classList.add("is-armed");
+        wrap.classList.remove("is-resetting");
+        setAll(false);
+        setAmount(0);
+      });
+    }
+
+    /* Finished state, at once (paused, hidden, reduced motion). */
+    function finish() {
+      clear();
+      running = false;
+      played = true;
+      instant(function () {
+        wrap.classList.remove("is-resetting");
+        setAll(true);
+        setAmount(14500);
+      });
+    }
+
+    /* Gentle reset: one 0.7s crossfade back to the working state; the lower
+       layer returns by transform in the same beat. */
+    function reset() {
+      clear();
+      running = true;
+      turning(RESET + 200);
+      wrap.classList.add("is-armed", "is-resetting");
+      setAll(false);
+      pump(RESET + 100);
+      at(RESET + 50, function () {
+        wrap.classList.remove("is-resetting");
+        setAmount(0);
+      });
+      at(RESET + REST, cycle);
+    }
+
+    function cycle() {
+      clear();
+      running = true;
+      played = true;
+      arm();
+      turning(BUILT + 200);
+      at(WAKE, function () { lit([details, statusKey, payKey, wip, activity]); });
+      rows.forEach(function (r, i) {
+        var s = R0 + i * ROW;
+        at(s, function () { lit(r.words); });
+        at(s + 250, function () { add(r.empty, "is-off"); add(r.track, "is-run"); add(r.bar, "is-run"); });
+        at(s + 600, function () { add(r.bar, "is-done"); add(r.track, "is-done"); add(r.ring, "is-on"); });
+        at(s + 700, function () { add(r.tick, "is-on"); });
+      });
+      at(FLIP, function () {
+        add(wip, "is-gone");
+        add(complete, "is-on");
+        lit([posted]);
+      });
+      at(PUSH, function () {
+        add(money, "is-on");
+        add(lower, "is-on");
+        pump(450);
+      });
+      at(COUNT, function () { lit([amount]); count(750); });
+      at(LIGHT, function () { lit([dot, paid]); });
+      at(RECV, function () { lit([received]); });
+      at(BUILT + HOLD, reset);
+    }
+
+    return {
+      el: wrap,
+      fit: fit,
+      arm: arm,
+      finish: finish,
+      /* can: the loop may run now. Pausing lands the finished screen. */
+      timeline: function (can) {
+        if (!can) { if (running) finish(); return; }
+        if (running) return;
+        running = true;
+        if (!played) at(LEAD, cycle);
+        else at(HOLD, reset);
+      }
+    };
+  }
+
+  var builders = { statement: statement, ledger: ledger, route: route, booth: booth };
   var uiName = hero.getAttribute("data-ui");
   if (!builders[uiName]) uiName = "statement";
-  var ui = frame(builders[uiName]);
+  var ui = uiName === "booth" ? booth() : frame(builders[uiName]);
   screen.appendChild(ui.el);
+
 
   /* ---------- Loop ---------- */
 
@@ -421,6 +850,7 @@
   }
 
   function schedule() {
+    if (ui.timeline) { ui.timeline(canRun()); return; }
     clearTimeout(timer);
     if (!canRun() || resetting) return;
     timer = setTimeout(step, T.move + (idx === 2 ? T.holdPaid : T.hold));
@@ -460,6 +890,7 @@
   function rest() {
     /* Reduced motion: no loop; the claim simply reads as paid. */
     clearTimeout(timer);
+    if (ui.finish) { ui.finish(); return; }
     show(2, -1, true);
     idx = 2;
   }
@@ -490,7 +921,8 @@
   }
 
   hero.classList.add("is-mapped");
-  show(0, -1, true);
+  if (!ui.timeline) show(0, -1, true);
+  else if (!still.matches) ui.arm(); /* chrome only until the screen wakes; finished screen otherwise */
   layout(true);
   fitScreen();
 
