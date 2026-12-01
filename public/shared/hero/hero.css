@@ -1,0 +1,716 @@
+/* Bam AI shared hero: the dv03-a photo is the hero.
+   One module for all three directions. Vanilla CSS, no build step.
+   Palette B only. Square corners everywhere except the phone screen.
+   Scrims are the only gradients; no shadow, no blur, no glow.
+
+   Host page hooks (all optional, set on .hero or :root):
+     --datum          left datum (copy inset), shared with the page grid
+     --hero-head      header height, so the copy clears it (default 64px)
+     --hero-overlap   pull the hero up under an in-flow sticky header
+     --hero-mark-w    wordmark width, 140-180px (default 160px)
+     --hero-mark-z    lift the wordmark over a fixed header while it docks
+*/
+
+.hero {
+  --hero-ground: #080807;
+  --hero-glass: #0b0b0a;
+  --hero-cream: #e9e2d2;
+  --hero-muted: #aba393;
+  --hero-moss: #8ea176;
+  --hero-hair: rgba(233, 226, 210, 0.14);
+  --hero-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --hero-inset: var(--datum, clamp(1.25rem, 4.4vw, 4.75rem));
+  --hero-display: var(--display, "Canela", Georgia, serif);
+  --hero-sans: var(--sans, "Montserrat", "Helvetica Neue", Arial, sans-serif);
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 640px;
+  margin: calc(-1 * var(--hero-overlap, 0px)) 0 0;
+  padding: 0;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--hero-ground);
+  color: var(--hero-cream);
+}
+
+.hero *,
+.hero *::before,
+.hero *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Photograph ---------- */
+
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-drift {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--hero-ox, 78%) var(--hero-oy, 55%);
+}
+
+/* No JS: the photograph is a plain cover background, phone kept in view. */
+.hero .stage {
+  position: absolute;
+  inset: 0;
+}
+
+.hero .stage picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero .hero-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 100% 50%;
+  user-select: none;
+}
+
+/* With JS: the stage is the image at native pixels, scaled to cover. */
+.hero.is-mapped .stage {
+  inset: auto;
+  left: 0;
+  top: 0;
+  width: 2560px;
+  height: 1440px;
+  transform-origin: 0 0;
+}
+
+.hero.is-mapped[data-art="mobile"] .stage {
+  width: 960px;
+  height: 2080px;
+}
+
+.hero.is-mapped .hero-photo {
+  object-fit: fill;
+}
+
+/* Scrims: tonal, ground to clear. Top seats the header; bottom meets the page. */
+.hero-media::before,
+.hero-media::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+}
+
+.hero-media::before {
+  top: 0;
+  height: 140px;
+  background: linear-gradient(
+    to bottom,
+    #080807 0%,
+    rgba(8, 8, 7, 0.96) 18%,
+    rgba(8, 8, 7, 0.82) 38%,
+    rgba(8, 8, 7, 0.55) 58%,
+    rgba(8, 8, 7, 0.26) 78%,
+    rgba(8, 8, 7, 0.07) 92%,
+    rgba(8, 8, 7, 0) 100%
+  );
+}
+
+.hero-media::after {
+  bottom: 0;
+  height: 56px;
+  background: linear-gradient(
+    to top,
+    #080807 0%,
+    rgba(8, 8, 7, 0.7) 35%,
+    rgba(8, 8, 7, 0.25) 70%,
+    rgba(8, 8, 7, 0) 100%
+  );
+}
+
+/* ---------- Phone screen (logical 320 x 800, mapped by matrix3d) ---------- */
+
+.hero .screen {
+  --px: 1px; /* one rendered pixel, in logical units; set by hero.js */
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  width: 320px;
+  height: 800px;
+  transform-origin: 0 0;
+  border-radius: 42px;
+  background: var(--hero-glass);
+  overflow: hidden;
+  backface-visibility: hidden;
+  font-family: var(--hero-sans);
+  color: var(--hero-cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero.is-mapped .screen {
+  display: block;
+}
+
+/* The one allowed sheen: a static 1px highlight along the top of the glass. */
+.hero .screen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 46px;
+  right: 46px;
+  height: var(--px);
+  background: rgba(233, 226, 210, 0.09);
+}
+
+.hero .screen-ui {
+  position: absolute;
+  inset: 0;
+}
+
+/* Shared screen type: label at top, footnote at the very bottom. */
+.hero .scr-label,
+.hero .scr-foot {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  margin: 0;
+  color: var(--hero-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.hero .scr-label {
+  top: 92px;
+  font-size: clamp(18px, calc(var(--px) * 12), 26px);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero .scr-foot {
+  bottom: 64px;
+  font-size: clamp(17px, calc(var(--px) * 12), 24px);
+  letter-spacing: 0.02em;
+}
+
+/* Instant mode: state changes land without transitions (reset, reduced motion). */
+.hero .screen-ui.is-instant,
+.hero .screen-ui.is-instant * {
+  transition: none !important;
+}
+
+/* 1. Statement: one word, set large, wiped up into place. */
+.hero[data-ui="statement"] .scr-label,
+.hero[data-ui="statement"] .scr-foot {
+  text-align: center;
+}
+
+.hero .st-words {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 318px;
+  height: 96px;
+}
+
+.hero .st-word {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 16px;
+  font-family: var(--hero-display);
+  font-weight: 300;
+  font-size: var(--st-size, 58px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--hero-cream);
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  clip-path: inset(100% 0 0 0);
+  transition:
+    opacity 700ms var(--hero-ease),
+    transform 700ms var(--hero-ease),
+    clip-path 700ms var(--hero-ease);
+}
+
+.hero .st-word.is-current {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+  /* Sequential handoff: reveal starts once the outgoing word is ~85% gone (260ms). */
+  transition:
+    opacity 200ms linear 260ms,
+    transform 520ms cubic-bezier(.2, .7, .1, 1) 260ms,
+    clip-path 520ms cubic-bezier(.2, .7, .1, 1) 260ms;
+}
+
+.hero .st-word.is-out {
+  opacity: 0;
+  transform: translate3d(0, -12px, 0);
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 320ms cubic-bezier(.4, 0, 1, 1),
+    transform 320ms cubic-bezier(.4, 0, 1, 1);
+}
+
+.hero .st-word.is-paid {
+  color: var(--hero-moss);
+}
+
+.hero .st-progress {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 150px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 10px;
+}
+
+.hero .st-seg {
+  position: relative;
+  display: block;
+  height: max(var(--px), 1.5px);
+  background: rgba(233, 226, 210, 0.1);
+  overflow: hidden;
+}
+
+.hero .st-seg i {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-cream);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition:
+    transform 1100ms var(--hero-ease),
+    background-color 700ms var(--hero-ease);
+}
+
+.hero .st-seg.is-current i {
+  transform: scaleX(1);
+  transition-delay: 120ms, 0ms;
+}
+
+.hero .st-seg.is-done i {
+  transform: scaleX(1);
+  background: rgba(233, 226, 210, 0.3);
+}
+
+.hero .st-seg.is-paid i {
+  background: var(--hero-moss);
+}
+
+/* 2. Ledger: three ruled rows, one cream cell walking down (outside the list). */
+.hero .lg-box {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  top: 292px;
+}
+
+.hero .lg-rows {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero .lg-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  padding: 0 22px;
+  border-top: max(var(--px), 1.5px) solid var(--hero-hair);
+  font-size: clamp(22px, calc(var(--px) * 15), 30px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--hero-muted);
+  opacity: 0.8; /* upcoming: >= 4.5:1 on the glass */
+  transition:
+    color 700ms var(--hero-ease),
+    opacity 700ms var(--hero-ease);
+}
+
+.hero .lg-row:last-child {
+  border-bottom: max(var(--px), 1.5px) solid var(--hero-hair);
+}
+
+.hero .lg-row.is-current {
+  color: var(--hero-cream);
+  opacity: 1;
+}
+
+.hero .lg-row.is-past {
+  color: var(--hero-cream);
+  opacity: 0.7;
+}
+
+.hero .lg-row.is-paid {
+  color: var(--hero-moss);
+  font-weight: 500;
+}
+
+.hero .lg-node {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--hero-moss);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 600ms var(--hero-ease) 240ms,
+    transform 600ms var(--hero-ease) 240ms;
+}
+
+.hero .lg-row.is-paid .lg-node {
+  opacity: 1;
+  transform: none;
+}
+
+.hero .lg-cell {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 76px;
+  border: max(var(--px), 1.5px) solid var(--hero-cream);
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--lg-i, 0) * 76px), 0);
+  transition:
+    transform 700ms var(--hero-ease),
+    opacity 600ms var(--hero-ease);
+}
+
+/* Paid: the row turns moss on its own; the cell steps away. */
+.hero .lg-cell.is-paid {
+  opacity: 0;
+  transition-delay: 0ms, 500ms;
+}
+
+/* 3. Route: one straight line from the first node down; square nodes on one x; a cream trace. */
+.hero .rt-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 800px;
+  overflow: visible;
+}
+
+.hero .rt-base,
+.hero .rt-trace {
+  fill: none;
+  stroke-width: max(calc(var(--px) * 1.5), 1.5px);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.hero .rt-base {
+  stroke: rgba(233, 226, 210, 0.18);
+}
+
+.hero .rt-trace {
+  stroke: var(--hero-cream);
+  transition: stroke-dashoffset 1100ms var(--hero-ease);
+}
+
+.hero .rt-node {
+  fill: var(--hero-glass);
+  stroke: rgba(233, 226, 210, 0.4);
+  stroke-width: max(var(--px), 1.5px);
+  transition:
+    fill 600ms var(--hero-ease),
+    stroke 600ms var(--hero-ease);
+}
+
+.hero .rt-node.is-reached {
+  fill: var(--hero-cream);
+  stroke: var(--hero-cream);
+}
+
+.hero .rt-node.is-paid {
+  fill: var(--hero-moss);
+  stroke: var(--hero-moss);
+}
+
+.hero .rt-pulse {
+  fill: none;
+  stroke: var(--hero-moss);
+  stroke-width: max(var(--px), 1.5px);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.hero .rt-word {
+  position: absolute;
+  left: 96px;
+  margin: 0;
+  font-family: var(--hero-display);
+  font-weight: 300;
+  font-size: var(--rt-size, 44px);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  color: var(--hero-cream);
+  opacity: 0;
+  transform: translate3d(0, -50%, 0) translate3d(0, 10px, 0);
+  transition:
+    opacity 600ms var(--hero-ease),
+    transform 700ms var(--hero-ease);
+}
+
+.hero .rt-word.is-current {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0);
+  transition-delay: 380ms;
+}
+
+.hero .rt-word.is-out {
+  opacity: 0;
+  transform: translate3d(0, -50%, 0) translate3d(0, -6px, 0);
+  transition-duration: 450ms;
+}
+
+.hero .rt-word.is-paid {
+  color: var(--hero-moss);
+}
+
+/* ---------- Copy ---------- */
+
+.hero-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: calc(var(--hero-head, 64px) + 48px) var(--hero-inset) 7vh;
+  pointer-events: none;
+}
+
+.hero-copy > * {
+  pointer-events: auto;
+}
+
+.hero-brand {
+  position: relative;
+  z-index: var(--hero-mark-z, auto);
+  margin: 0;
+}
+
+/* Zero specificity, so each direction's own no-JS / dock rules for the mark always win. */
+:where(.hero .hero-mark) {
+  display: block;
+}
+
+.hero .hero-mark {
+  width: var(--hero-mark-w, 160px);
+  max-width: none;
+  height: auto;
+  margin: 0 0 44px;
+}
+
+.hero .hero-title {
+  max-width: var(--hero-free, 60vw);
+  margin: 0;
+  font-family: var(--hero-display);
+  font-weight: 300;
+  font-style: normal;
+  font-size: calc(clamp(3rem, 5vw, 5.25rem) * var(--hero-fit, 1));
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--hero-cream);
+  text-transform: none;
+  overflow-wrap: normal;
+}
+
+.hero .hero-line {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+/* The non-breaking space joining the two lines; only used when they run inline (mobile). */
+.hero .hero-glue {
+  display: none;
+}
+
+.hero .hero-sub {
+  max-width: min(27em, var(--hero-free, 60vw));
+  margin: 32px 0 0;
+  font-family: var(--hero-sans);
+  font-size: 1em;
+  line-height: 1.5;
+  color: var(--hero-muted);
+  text-wrap: pretty;
+}
+
+.hero .hero-cta {
+  margin: 48px 0 0;
+}
+
+/* ---------- Mobile and portrait: the tall plate, copy in the dark above the phone ---------- */
+
+@media (max-width: 759px), (max-aspect-ratio: 4/5) {
+  .hero .hero-photo {
+    object-position: 50% 100%;
+  }
+
+  .hero-copy {
+    justify-content: flex-start;
+    padding: calc(var(--hero-head, 56px) + 40px) var(--hero-inset) 0;
+  }
+
+  .hero .hero-mark {
+    margin-bottom: 32px;
+  }
+
+  .hero .hero-title {
+    max-width: 100%;
+    font-size: calc(clamp(2.5rem, 10.8vw, 4rem) * var(--hero-fit, 1));
+    line-height: 1.06;
+  }
+
+  /* One sentence, all inline: non-breaking spaces leave only two break points,
+     so it sets as Doctors deserve / certainty they’ll / get paid. */
+  .hero .hero-title {
+    text-wrap: balance;
+  }
+
+  .hero .hero-line {
+    display: inline;
+    width: auto;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .hero .hero-glue {
+    display: inline;
+  }
+
+  /* Screen type at phone scale: >= 12 rendered px (--px is one rendered px). */
+  .hero .scr-label,
+  .hero .scr-foot {
+    left: 24px;
+    right: 24px;
+  }
+
+  .hero .scr-label {
+    font-size: calc(var(--px) * 12); /* exactly 12 rendered px; the plate stays at cover */
+    letter-spacing: 0.04em;
+  }
+
+  /* Set by hero.js only if the label overflows the 24px insets. */
+  .hero.is-label-tight .scr-label {
+    left: 18px;
+    right: 18px;
+  }
+
+  .hero .scr-foot {
+    font-size: calc(var(--px) * 12);
+  }
+
+  .hero .hero-sub {
+    max-width: 24em;
+    margin-top: 20px;
+  }
+
+  .hero .hero-cta {
+    margin-top: 28px;
+  }
+}
+
+/* ---------- Build-in (only when JS is present; content is visible without it) ---------- */
+
+.hero-js .hero [data-in] {
+  animation-duration: 900ms;
+  animation-timing-function: var(--hero-ease);
+  animation-fill-mode: backwards;
+  animation-play-state: paused;
+}
+
+.hero-js .hero.is-live [data-in],
+.hero-go .hero [data-in] {
+  animation-play-state: running;
+}
+
+.hero-js .hero .hero-media { animation-name: hero-fade; animation-delay: 0ms; }
+.hero-js .hero .hero-brand { animation-name: hero-fade; animation-delay: 300ms; }
+.hero-js .hero .hero-line:first-child { animation-name: hero-rise; animation-delay: 450ms; animation-duration: 1000ms; }
+.hero-js .hero .hero-line:last-child { animation-name: hero-rise; animation-delay: 550ms; animation-duration: 1000ms; }
+.hero-js .hero .hero-sub { animation-name: hero-rise; animation-delay: 750ms; }
+
+/* Mobile lines are inline (balanced as one sentence) and cannot transform: the title rises as one. */
+@media (max-width: 759px), (max-aspect-ratio: 4/5) {
+  .hero-js .hero .hero-title { animation: hero-rise 1000ms var(--hero-ease) 450ms backwards paused; }
+  .hero-js .hero.is-live .hero-title,
+  .hero-go .hero .hero-title { animation-play-state: running; }
+  .hero-js .hero .hero-line:nth-child(n) { animation-name: hero-fade; }
+}
+.hero-js .hero .hero-cta { animation-name: hero-rise; animation-delay: 900ms; }
+.hero-js .hero .screen-ui { animation-name: hero-wake; animation-delay: 1100ms; animation-duration: 1000ms; }
+
+@keyframes hero-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The display turns on: a quick first light, then it settles. */
+@keyframes hero-wake {
+  0% { opacity: 0; }
+  35% { opacity: 0.82; }
+  100% { opacity: 1; }
+}
+
+/* Slow drift: photo and screen together, imperceptible. */
+@keyframes hero-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-0.6%, 0, 0) scale(1.035); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero.is-live .hero-drift {
+    will-change: transform;
+    animation: hero-drift 40s cubic-bezier(0.45, 0, 0.55, 1) 0s infinite alternate both;
+  }
+
+  /* One moving thing: the drift holds while the screen changes state (no crawl on mapped type). */
+  .hero.is-live.is-turning .hero-drift {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-js .hero [data-in],
+  .hero-js .hero .hero-title {
+    animation: none !important;
+  }
+
+  .hero .screen-ui,
+  .hero .screen-ui * {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,358 @@
+/* Bam AI, Direction A: Editorial, hero-only homepage.
+   Palette B only. Canela Light for display, Montserrat for everything else.
+   The page is the hero (shared module) and one quiet footer row. */
+
+@font-face {
+  font-family: "Canela";
+  src: url("../shared/fonts/Canela-Light-Web.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ground: #080807;
+  --stone: #181714;
+  --cream: #e9e2d2;
+  --muted: #aba393;
+  --champ: #c8b994;
+  --champ-hi: #e1d3af;
+
+  --line: rgba(233, 226, 210, 0.14);
+  --line-strong: rgba(233, 226, 210, 0.18);
+  --field: rgba(233, 226, 210, 0.03);
+
+  --datum: clamp(1.5rem, 8vw, 8.5rem);
+  --gutter: clamp(12px, 1.67vw, 24px);
+  --mast: 64px;
+  --mark: 160px; /* one wordmark size for header, hero and footer */
+
+  --display: "Canela", "Times New Roman", serif;
+  --sans: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, p, ol {
+  margin: 0;
+  padding: 0;
+}
+
+ol {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 1px solid var(--cream);
+  outline-offset: 4px;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* ---------- Shared parts ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: var(--datum);
+  position: relative;
+  z-index: 1;
+}
+
+/* Every block on the grid clears the field behind it: no line under text. */
+.grid > * {
+  background: var(--ground);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 1px solid var(--champ);
+  background: transparent;
+  color: var(--champ);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 300ms var(--ease), color 300ms var(--ease);
+}
+
+.cta:hover {
+  background: var(--stone);
+  color: var(--champ-hi);
+}
+
+/* ---------- The field: twelve columns at 3%, never behind text ---------- */
+
+.field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: var(--datum);
+  pointer-events: none;
+}
+
+.field span {
+  border-left: 1px solid var(--field);
+}
+
+.field span:last-child {
+  border-right: 1px solid var(--field);
+}
+
+/* ---------- Masthead: the docked wordmark only ---------- */
+
+.mast {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: var(--mast);
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+}
+
+.mast-inner {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: var(--datum);
+}
+
+.mast-mark {
+  display: block;
+  width: var(--mark);
+  transition: opacity 200ms var(--ease);
+}
+
+.mast-mark img {
+  width: 100%;
+}
+
+/* At the top of the page the header sits on the hero's scrim: no hairline until scrolled. */
+html.js:not(.is-scrolled) .mast {
+  border-bottom-color: transparent;
+}
+
+/* With JS: the header wordmark waits for the hero wordmark to dock. */
+html.js .mast-mark {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.js.is-docked .mast-mark {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- Hero (shared module: ../shared/hero/hero.css) ---------- */
+
+/* The fixed mast floats over the photo; the hero mark rides above it while docking. */
+.hero {
+  --hero-head: var(--mast);
+  --hero-mark-w: var(--mark);
+  --hero-mark-z: 60;
+}
+
+.hero-mark {
+  transition: opacity 200ms var(--ease), visibility 0s linear 200ms;
+}
+
+html.js.is-docked .hero-mark {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Without JS there is no dock: the header wordmark stands alone. */
+html:not(.js) .hero-mark {
+  display: none;
+}
+
+/* ---------- Footer: one quiet row ---------- */
+
+.foot {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--line);
+  padding: 72px 0 80px;
+  background: var(--ground);
+}
+
+.foot-row {
+  grid-column: 1 / -1;
+  position: relative; /* the Sources list hangs from the bottom of the row */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 48px;
+  row-gap: 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.foot-mark {
+  display: block;
+  width: var(--mark);
+  margin-right: 48px;
+}
+
+.foot-mark img {
+  width: 100%;
+}
+
+.foot-row > a:not(.foot-mark),
+.foot-sources summary {
+  color: var(--cream);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 300ms var(--ease);
+}
+
+.foot-row > a:not(.foot-mark):hover,
+.foot-sources summary:hover,
+.foot-sources[open] summary {
+  border-bottom-color: var(--line-strong);
+}
+
+.foot-legal {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* Sources: a native disclosure; the list opens below the whole row. */
+.foot-sources summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+}
+
+.foot-sources summary::-webkit-details-marker {
+  display: none;
+}
+
+.source-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(100%, 40rem);
+  padding: 40px 0 80px;
+  background: var(--ground);
+  list-style: decimal outside;
+  padding-left: 1.5em;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.source-list li + li {
+  margin-top: 12px;
+}
+
+.source-list li::marker {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mast-mark,
+  .hero-mark,
+  .cta,
+  .foot-row a,
+  .foot-sources summary {
+    transition: none;
+  }
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1024px) {
+  :root {
+    --mark: 150px;
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 600px) {
+  :root {
+    --mast: 56px;
+    --mark: 140px;
+  }
+
+  .field span,
+  .field span:last-child {
+    border: 0;
+  }
+
+  .field span:first-child {
+    border-left: 1px solid var(--field);
+  }
+
+  .foot {
+    padding: 56px 0 64px;
+  }
+
+  .foot-row {
+    column-gap: 28px;
+  }
+
+  /* The wordmark takes its own line; the three small items share the next. */
+  .foot-mark {
+    flex: 0 0 100%;
+    margin: 0 0 16px;
+  }
+
+  .foot-mark img {
+    width: var(--mark);
+  }
+
+  .source-list {
+    padding-top: 32px;
+    padding-bottom: 64px;
+  }
+}
