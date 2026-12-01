@@ -174,6 +174,23 @@ li {
   width: 100%;
 }
 
+/* Log in: small and quiet, top right on the datum. */
+.mast-login {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 200ms var(--ease);
+}
+.mast-login:hover { color: var(--cream); }
+.mast-login:focus-visible { outline: 1px solid var(--champ); outline-offset: 4px; }
+
 /* At the top of the page the header sits on the hero's scrim: no hairline until scrolled. */
 html.js:not(.is-scrolled) .mast {
   border-bottom-color: transparent;
@@ -213,15 +230,75 @@ html:not(.js) .hero-mark {
   display: none;
 }
 
-/* ---------- Footer: one quiet row ---------- */
+/* ---------- Footer: hairline grid, wordmark left, four small columns ---------- */
 
 .foot {
   position: relative;
   z-index: 1;
   border-top: 1px solid var(--line);
-  padding: 72px 0 80px;
+  padding: 80px 0 72px;
   background: var(--ground);
 }
+
+.foot-top {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 56px;
+  align-items: start;
+}
+
+.foot-mark {
+  grid-column: 1 / span 4;
+  display: block;
+  width: var(--mark);
+}
+
+.foot-mark img {
+  width: 100%;
+}
+
+.foot-cols {
+  grid-column: 5 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 40px;
+}
+
+.foot-col { border-top: 1px solid var(--line); padding-top: 18px; }
+
+.foot-h {
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.foot-col ul { margin: 0; padding: 0; list-style: none; }
+.foot-col li + li { margin-top: 4px; }
+
+.foot-col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cream);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 300ms var(--ease);
+}
+.foot-col a:hover { border-bottom-color: var(--line-strong); }
+.foot-col a:focus-visible { outline: 1px solid var(--champ); outline-offset: 4px; }
+
+.foot-col address { font-style: normal; font-size: 14px; line-height: 1.8; color: var(--cream); }
+.foot-col address .tbd { color: var(--muted); }
+
+.soc-i { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: butt; stroke-linejoin: miter; }
 
 .foot-row {
   grid-column: 1 / -1;
@@ -229,24 +306,17 @@ html:not(.js) .hero-mark {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   column-gap: 48px;
-  row-gap: 24px;
+  row-gap: 16px;
+  margin-top: 72px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
   font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
 }
 
-.foot-mark {
-  display: block;
-  width: var(--mark);
-  margin-right: 48px;
-}
-
-.foot-mark img {
-  width: 100%;
-}
-
-.foot-row > a:not(.foot-mark),
 .foot-sources summary {
   color: var(--cream);
   text-decoration: none;
@@ -254,13 +324,13 @@ html:not(.js) .hero-mark {
   transition: border-color 300ms var(--ease);
 }
 
-.foot-row > a:not(.foot-mark):hover,
 .foot-sources summary:hover,
 .foot-sources[open] summary {
   border-bottom-color: var(--line-strong);
 }
 
 .foot-legal {
+  margin: 0;
   font-size: 12px;
   letter-spacing: 0.04em;
 }
@@ -302,7 +372,8 @@ html:not(.js) .hero-mark {
   .mast-mark,
   .hero-mark,
   .cta,
-  .foot-row a,
+  .foot-col a,
+  .mast-login,
   .foot-sources summary {
     transition: none;
   }
@@ -314,6 +385,9 @@ html:not(.js) .hero-mark {
   :root {
     --mark: 150px;
   }
+
+  .foot-mark { grid-column: 1 / -1; }
+  .foot-cols { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* ---------- Mobile ---------- */
@@ -323,6 +397,11 @@ html:not(.js) .hero-mark {
     --mast: 56px;
     --mark: 140px;
   }
+
+  .foot { padding: 64px 0 56px; }
+  .foot-mark { grid-column: 1 / -1; }
+  .foot-cols { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot-row { margin-top: 56px; }
 
   .field span,
   .field span:last-child {

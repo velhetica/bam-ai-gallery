@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080807" />
     <title>Bam AI</title>
-    <meta name="description" content="Medical-billing agents, carrying the claim through to payment." />
+    <meta name="description" content="AI agents that make sure insurance companies pay you for the services you do." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap" rel="stylesheet" />
@@ -23,11 +23,25 @@
       <span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
 
+    <!-- Pinned backgrounds: fixed to the viewport; each crossfades in as its section arrives (sections.js). -->
+    <div class="pin" aria-hidden="true">
+      <div class="pin-layer" data-for="industry">
+        <figure class="ind-media" aria-hidden="true"><img src="industry/b_fl03-f_grain-of-the-die.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" /></figure>
+      </div>
+      <div class="pin-layer" data-for="how-it-works">
+        <figure class="plate" aria-hidden="true"><picture><source srcset="hiw/fl02-f.webp" type="image/webp"><img src="hiw/fl02-f.jpg" width="1536" height="1024" alt="" loading="lazy" decoding="async"></picture></figure>
+      </div>
+      <div class="pin-layer" data-for="demo">
+        <figure class="demo-media" aria-hidden="true"><img src="demo/p2d15b_trip.jpg" width="1024" height="1536" alt="" loading="lazy" decoding="async" /></figure>
+      </div>
+    </div>
+
     <header class="mast">
       <div class="mast-inner">
         <a class="mast-mark" href="#top" aria-label="Bam AI, back to top">
           <img src="shared/wordmark.svg" width="618" height="78" alt="Bam AI" />
         </a>
+        <a class="mast-login" href="#">Log in</a>
       </div>
     </header>
 
@@ -49,54 +63,46 @@
           <div class="hero-brand" data-in>
             <img class="hero-mark" src="shared/wordmark.svg" width="618" height="78" alt="" aria-hidden="true" />
           </div>
-          <h1 id="hero-title" class="hero-title"><span class="hero-line" data-in>Doctors&nbsp;deserve certainty</span><span class="hero-glue">&nbsp;</span><span class="hero-line" data-in>they’ll get&nbsp;paid.</span></h1>
-          <p class="hero-sub" data-in>Medical-billing agents, carrying the claim through to payment.</p>
-          <a class="cta hero-cta" href="mailto:chris@bam.ai" data-in>Request a demo</a>
+          <h1 id="hero-title" class="hero-title"><span class="hero-line" data-in>Doctors are&nbsp;done</span><span class="hero-glue">&nbsp;</span><span class="hero-line" data-in>fighting insurance&nbsp;companies.</span></h1>
+          <p class="hero-sub" data-in>AI agents that make sure insurance companies pay you for the services you&nbsp;do.</p>
+          <a class="cta hero-cta" href="mailto:chris@bam.ai" data-in>Book a demo</a>
         </div>
       </section>
 
       <!-- 2. State of the industry (numbers_r1 b-payoff). Image: fl03-f "Grain of the die", BAM AI Image Library. Figures: see footer Sources. -->
       <section class="ind rv-sec" id="industry" aria-labelledby="ind-title">
-        <figure class="ind-media rv-media" aria-hidden="true"><img src="industry/b_fl03-f_grain-of-the-die.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" /></figure>
         <div class="ind-copy">
           <p class="eyebrow" data-rv style="--i:0">State of the industry</p>
-          <h2 id="ind-title" class="ind-title" data-rv style="--i:1">You shouldn’t have to&nbsp;fight.</h2>
+          <h2 id="ind-title" class="ind-title" data-rv style="--i:1">You shouldn’t have to fight for money you already&nbsp;earned.</h2>
           <div class="ind-fig" data-rv style="--i:2">
             <p class="fig-num">80.7<span class="u">%</span></p>
-            <p class="fig-cap">of appealed Medicare Advantage prior auth denials were overturned in 2024. <span class="lift">Only 11.5% were ever&nbsp;appealed.</span></p>
+            <p class="fig-cap">of appealed Medicare Advantage prior authorization denials were overturned in 2024. <span class="lift">Only 11.5% were ever&nbsp;appealed.</span><button class="src" type="button" aria-expanded="false" aria-controls="src-fig" aria-label="Source for 80.7%"><span class="src-i" aria-hidden="true">i</span></button></p>
+            <p class="src-tip" id="src-fig" role="note">Source: KFF, Medicare Advantage prior authorization determinations in 2024. Prior authorization requests, not&nbsp;claims.</p>
           </div>
-          <div class="ind-more" data-rv style="--i:3">
-            <button class="info" type="button" aria-expanded="false" aria-controls="ind-tip"><span class="info-i" aria-hidden="true">i</span><span class="info-label">More numbers</span></button>
-            <p class="ind-src">Source: KFF, Medicare Advantage prior authorization determinations in 2024. Prior auth requests, not&nbsp;claims.</p>
-          </div>
-          <div class="tip" id="ind-tip" role="region" aria-label="More numbers on denials">
-            <ol class="tip-list">
-              <li><p class="tip-num">1 in 5</p><p class="tip-cap">in-network claims were denied by ACA marketplace plans on HealthCare.gov in&nbsp;2023 <span class="tip-src">KFF, 2023</span></p></li>
-              <li><p class="tip-num">&lt;1%</p><p class="tip-cap">of denied ACA marketplace claims were ever&nbsp;appealed <span class="tip-src">KFF, 2023</span></p></li>
-              <li><p class="tip-num">1.2 seconds</p><p class="tip-cap">average time per denied claim in Cigna’s PxDx system, per ProPublica’s&nbsp;reporting <span class="tip-src">ProPublica, 2023. Cigna disputes the&nbsp;characterization.</span></p></li>
-              <li><p class="tip-num">13 hours</p><p class="tip-cap">a week that physicians and their staff spend on prior authorization for a single&nbsp;physician <span class="tip-src">AMA, 2025</span></p></li>
-              <li><p class="tip-num">41%</p><p class="tip-cap">of providers now report denial rates of 10% or&nbsp;higher <span class="tip-src">Experian Health, State of Claims&nbsp;2025</span></p></li>
-            </ol>
-          </div>
+          <ul class="stats" data-rv style="--i:3">
+            <li class="stat"><p class="stat-num">1 in 5</p><p class="stat-cap">in-network claims were denied by ACA marketplace plans on HealthCare.gov in&nbsp;2023</p><button class="src" type="button" aria-expanded="false" aria-controls="src-1" aria-label="Source for 1 in 5"><span class="src-i" aria-hidden="true">i</span></button><p class="src-tip" id="src-1" role="note">Source: KFF, 2023</p></li>
+            <li class="stat"><p class="stat-num">13 hours</p><p class="stat-cap">a week that physicians and their staff spend on prior authorization for a single&nbsp;physician</p><button class="src" type="button" aria-expanded="false" aria-controls="src-2" aria-label="Source for 13 hours" ><span class="src-i" aria-hidden="true">i</span></button><p class="src-tip" id="src-2" role="note">Source: AMA, 2025</p></li>
+            <li class="stat"><p class="stat-num">41%</p><p class="stat-cap">of providers now report denial rates of 10% or&nbsp;higher</p><button class="src" type="button" aria-expanded="false" aria-controls="src-3" aria-label="Source for 41%"><span class="src-i" aria-hidden="true">i</span></button><p class="src-tip" id="src-3" role="note">Source: Experian Health, State of Claims&nbsp;2025</p></li>
+          </ul>
         </div>
       </section>
 
       <!-- 3. How it works (howitworks_r1 B, Follow one claim; bam.ai/product.html pipeline). Image: fl02-f "Die horizon". -->
       <section class="hiw hiw-b rv-sec is-done" data-dir="b" id="how-it-works" aria-labelledby="hiw-title">
-        <figure class="plate rv-media" aria-hidden="true"><picture><source srcset="hiw/fl02-f.webp" type="image/webp"><img src="hiw/fl02-f.jpg" width="1536" height="1024" alt="" loading="lazy" decoding="async"></picture></figure>
         <div class="grid">
           <div class="copy">
             <p class="eyebrow" data-rv style="--i:0">How it works</p>
-            <h2 id="hiw-title" data-rv style="--i:1">Follow one claim from visit to&nbsp;paid.</h2>
-            <p class="lede" data-rv style="--i:2">The gold line is your claim. Each agent moves it&nbsp;forward.</p>
+            <h2 id="hiw-title" data-rv style="--i:1">Fight AI with&nbsp;AI.</h2>
+            <p class="lede" data-rv style="--i:2">Bam AI releases an army of agents that handle verification, prior authorization, billing, and appeals, so you get paid for the services you&nbsp;do.</p>
           </div>
+          <div class="claim-ids" aria-hidden="true" data-rv style="--i:3"><span class="cid cid-0 is-on"><i></i><b>CLAIM 2027-0313</b></span><span class="cid cid-1 is-on"><i></i><b>CLAIM 2027-0314</b></span></div>
           <ol class="rail" data-rv style="--i:3; --p:1">
-            <li class="claim-id" aria-hidden="true">CLAIM 2027-0313</li>
-            <li class="stop is-on"><span class="stop-when">Before the visit</span><span class="stop-who">Verification &amp; eligibility agent</span></li>
-            <li class="stop is-on"><span class="stop-when">Before the procedure</span><span class="stop-who">Prior authorization&nbsp;agent</span></li>
-            <li class="stop is-on"><span class="stop-when">After the visit</span><span class="stop-who">Bill scrubbing &amp; claims agent</span></li>
-            <li class="stop is-on"><span class="stop-when">At payment</span><span class="stop-who">Payment posting agent</span></li>
-            <li class="stop is-on"><span class="stop-when">When they say no</span><span class="stop-who">Denial management &amp; appeals agent</span></li>
+            <li class="cl-static cl-0" aria-hidden="true"></li><li class="cl-static cl-1" aria-hidden="true"></li>
+            <li class="stop is-on"><span class="stop-when">Before the visit</span><svg class="glyph" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><g class="gb"><path d="M4 7 H36 V33 H4 Z"/><path d="M9 12 H17 V20 H9 Z"/><path d="M22 13 H31"/><path d="M22 18 H28"/><path d="M9 26 L12 29 L19 23"/><path d="M23 27 H31"/></g><g class="gl"><path pathLength="1" d="M4 7 H36 V33 H4 Z"/><path pathLength="1" d="M9 12 H17 V20 H9 Z"/><path pathLength="1" d="M22 13 H31"/><path pathLength="1" d="M22 18 H28"/><path pathLength="1" d="M9 26 L12 29 L19 23"/><path pathLength="1" d="M23 27 H31"/></g></svg><span class="stop-who">Insurance verification and&nbsp;eligibility</span></li>
+            <li class="stop is-on"><span class="stop-when">Before the service</span><svg class="glyph" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><g class="gb"><path d="M9 4 H31 V36 H9 Z"/><path d="M14 10 H26"/><path d="M14 15 H22"/><path d="M17 22 H27 V32 H17 Z"/><path d="M20 25 H24 V29 H20 Z"/></g><g class="gl"><path pathLength="1" d="M9 4 H31 V36 H9 Z"/><path pathLength="1" d="M14 10 H26"/><path pathLength="1" d="M14 15 H22"/><path pathLength="1" d="M17 22 H27 V32 H17 Z"/><path pathLength="1" d="M20 25 H24 V29 H20 Z"/></g></svg><span class="stop-who">Prior&nbsp;authorization</span></li>
+            <li class="stop is-on"><span class="stop-when">After the visit</span><svg class="glyph" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><g class="gb"><path d="M9 4 H31 V36 H9 Z"/><path d="M14 10 H26"/><path d="M14 15 H26"/><path d="M3 21 H37"/><path d="M14 27 H26"/><path d="M14 31 H22"/></g><g class="gl"><path pathLength="1" d="M9 4 H31 V36 H9 Z"/><path pathLength="1" d="M14 10 H26"/><path pathLength="1" d="M14 15 H26"/><path pathLength="1" d="M3 21 H37"/><path pathLength="1" d="M14 27 H26"/><path pathLength="1" d="M14 31 H22"/></g></svg><span class="stop-who">Bill scrubbing and claims&nbsp;processing</span></li>
+            <li class="stop is-on"><span class="stop-when">At payment</span><svg class="glyph" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><g class="gb"><path d="M14 4 H36 V36 H14 Z"/><path d="M14 11 H36"/><path d="M14 18 H36"/><path d="M14 31 H36"/><path d="M2 24 H24"/><path d="M20 20 L24 24 L20 28"/></g><g class="gl"><path pathLength="1" d="M14 4 H36 V36 H14 Z"/><path pathLength="1" d="M14 11 H36"/><path pathLength="1" d="M14 18 H36"/><path pathLength="1" d="M14 31 H36"/><path pathLength="1" d="M2 24 H24"/><path pathLength="1" d="M20 20 L24 24 L20 28"/></g></svg><span class="stop-who">Payment&nbsp;posting</span></li>
+            <li class="stop is-on"><span class="stop-when">When they deny it</span><svg class="glyph" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><g class="gb"><path d="M6 4 H26 V24 H6 Z"/><path d="M11 10 H21"/><path d="M11 15 H17"/><path d="M12 32 H34 V20"/><path d="M16 28 L12 32 L16 36"/></g><g class="gl"><path pathLength="1" d="M6 4 H26 V24 H6 Z"/><path pathLength="1" d="M11 10 H21"/><path pathLength="1" d="M11 15 H17"/><path pathLength="1" d="M12 32 H34 V20"/><path pathLength="1" d="M16 28 L12 32 L16 36"/></g></svg><span class="stop-who">Denial management and&nbsp;appeals</span></li>
             <li class="rail-end"><span class="stop-when" aria-hidden="true">.</span><span class="paid">Paid</span></li>
           </ol>
         </div>
@@ -104,34 +110,54 @@
 
       <!-- 4. Book a demo (demo_r1 option 1, The trip). Image: p2d15-b "Head-on convergence". Copy: bam.ai/product.html closing block; CTA wording bam.ai "Book a Demo". -->
       <section class="demo rv-sec" id="demo" aria-labelledby="demo-title">
-        <figure class="demo-media rv-media" aria-hidden="true"><img src="demo/p2d15b_trip.jpg" width="1024" height="1536" alt="" loading="lazy" decoding="async" /></figure>
         <div class="demo-copy">
-          <h2 id="demo-title" class="demo-title" data-rv style="--i:0">Bring a denied claim to the&nbsp;demo.</h2>
-          <p class="demo-sub" data-rv style="--i:1">We will show you what an agent does with&nbsp;it.</p>
+          <h2 id="demo-title" class="demo-title" data-rv style="--i:0">See how it&nbsp;works.</h2>
+          <p class="demo-sub" data-rv style="--i:1">Put your agents to work, making sure you get&nbsp;paid.</p>
           <a class="cta demo-cta" href="mailto:chris@bam.ai" data-rv style="--i:2">Book a demo</a>
         </div>
       </section>
     </main>
 
-    <!-- The minimal footer: one quiet row; Sources opens a small list below it. -->
+    <!-- Footer: hairline grid. Links are placeholders (href="#") except Terms and Privacy (bam.ai pages); the address is a marked placeholder; the support contact is the hello@bam.ai address on bam.ai's own footer. -->
     <footer class="foot">
       <div class="grid">
-        <div class="foot-row">
+        <div class="foot-top">
           <a class="foot-mark" href="#top" aria-label="Bam AI, back to top">
             <img src="shared/wordmark.svg" width="618" height="78" alt="Bam AI" />
           </a>
-          <a href="mailto:chris@bam.ai">chris@bam.ai</a>
+          <nav class="foot-cols" aria-label="Footer">
+            <div class="foot-col">
+              <h2 class="foot-h">Company</h2>
+              <ul><li><a href="#">Contact</a></li><li><a href="#">Service and support</a></li></ul>
+            </div>
+            <div class="foot-col">
+              <h2 class="foot-h">Legal</h2>
+              <ul><li><a href="https://bam.ai/terms">Terms of service</a></li><li><a href="https://bam.ai/privacy">Privacy policy</a></li></ul>
+            </div>
+            <div class="foot-col">
+              <h2 class="foot-h">Socials</h2>
+              <ul>
+                <li><a class="soc" href="#"><svg class="soc-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1.5 1.5 H14.5 V14.5 H1.5 Z"/><path d="M5 6.5 V11.5 M5 4.5 V4.6 M8 11.5 V6.5 M8 8.5 C8 6.5 11.5 6.5 11.5 8.5 V11.5"/></svg>LinkedIn</a></li>
+                <li><a class="soc" href="#"><svg class="soc-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1.5 1.5 H14.5 V14.5 H1.5 Z"/><path d="M4 4 L12 12 M12 4 L4 12"/></svg>X</a></li>
+              </ul>
+            </div>
+            <div class="foot-col">
+              <h2 class="foot-h">Address and support</h2>
+              <address><span class="tbd">Address TBD</span><br />Support: <a href="mailto:hello@bam.ai">hello@bam.ai</a></address>
+            </div>
+          </nav>
+        </div>
+        <div class="foot-row">
+          <p class="foot-legal">© 2026 Bam AI</p>
           <details class="foot-sources">
             <summary>Sources</summary>
             <ol class="source-list">
               <li>KFF, Claims Denials and Appeals in ACA Marketplace Plans in 2023.</li>
               <li>KFF, MA prior authorization determinations in 2024.</li>
-              <li>ProPublica (2023) via Becker’s Payer. Cigna disputes the characterization and says PxDx reviews happen after care.</li>
               <li>AMA prior authorization survey of 1,000 physicians, published March 2025.</li>
               <li>Experian Health, State of Claims 2025.</li>
             </ol>
           </details>
-          <p class="foot-legal">© 2026 Bam AI</p>
         </div>
       </div>
     </footer>
