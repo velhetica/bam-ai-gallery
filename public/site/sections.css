@@ -10,7 +10,7 @@
   z-index: 1;
   min-height: 100vh;
   min-height: 100svh;
-  background: var(--ground);
+  background: transparent;
   overflow: hidden;
   overflow: clip;
   isolation: isolate;
@@ -33,36 +33,70 @@ h2 { margin: 0; font-weight: 300; }
    Image first, then type, staggered. Transform and opacity only.
    Content is visible without JS (html.rv is set only when IntersectionObserver exists).
    ===================================================================== */
-.rv .rv-sec .rv-media {
-  opacity: 0;
-  transform: translate3d(1.6%, 1.4%, 0) scale(1.05);
-  will-change: opacity, transform;
-}
 .rv .rv-sec [data-rv] {
   opacity: 0;
   will-change: opacity;
-}
-.rv .rv-sec.is-in .rv-media {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 2600ms cubic-bezier(0.33, 0, 0.2, 1),
-    transform 7000ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .rv .rv-sec.is-in [data-rv] {
   opacity: 1;
   transition: opacity 1600ms cubic-bezier(0.33, 0, 0.2, 1);
   transition-delay: calc(600ms + var(--i, 0) * 200ms);
 }
-.rv .rv-sec.is-settled .rv-media,
 .rv .rv-sec.is-settled [data-rv] { will-change: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   /* No movement: a plain cross-fade from black only. */
-  .rv .rv-sec .rv-media,
   .rv .rv-sec [data-rv] { transform: none !important; }
-  .rv .rv-sec.is-in .rv-media,
   .rv .rv-sec.is-in [data-rv] { transition: opacity 600ms linear; transition-delay: 0ms; }
+}
+
+
+/* =====================================================================
+   Pinned backgrounds. One fixed, full-viewport layer under the sections: each section's
+   image sits at its own place in the frame and crossfades in as the section arrives
+   (opacity only, set by sections.js). A fixed element, not background-attachment, so iOS is smooth.
+   The images keep drifting slowly (transform only) while they are visible.
+   ===================================================================== */
+.pin {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  background: var(--ground);
+  pointer-events: none;
+  contain: strict;
+}
+.pin-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  contain: layout paint;
+}
+.pin-layer.is-live { visibility: visible; }
+.pin-layer figure { overflow: hidden; }
+.pin-layer img { transform-origin: 62% 80%; will-change: transform; }
+.pin-layer:not(.is-live) img { animation-play-state: paused; }
+.pin-layer img { animation: pin-drift 32s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate both; }
+@keyframes pin-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-1.2%, -0.8%, 0) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-layer img { animation: none; will-change: auto; }
+}
+/* The dark scrim: while a section's text is crossing the pinned image (set by sections.js) it
+   darkens, and it clears once the text sits in its own empty field. On the phone the sections are
+   taller than the screen, so the text always crosses the image and the scrim stays. */
+.pin-layer::after { content: ""; position: absolute; inset: 0; z-index: 5; background: var(--ground); opacity: var(--dim, 0); }
+@media (max-width: 1100px) {
+  .pin-layer[data-for="industry"]::after { opacity: 0.62; }
+}
+@media (max-width: 759px) {
+  .pin-layer::after { opacity: 0.62; }
+  .pin-layer[data-for="demo"]::after { opacity: var(--dim, 0); }
 }
 
 /* =====================================================================
@@ -126,116 +160,100 @@ h2 { margin: 0; font-weight: 300; }
 }
 .fig-cap .lift { color: var(--cream); }
 
-.ind-more {
-  margin-top: clamp(28px, 4vh, 40px);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: 20px;
-  row-gap: 8px;
-}
-.ind-src { font-size: 12px; line-height: 1.6; letter-spacing: 0.02em; color: var(--muted); max-width: 52ch; }
-
-/* The info button: a square (i) with a label, 44px target, hairline only. */
-.info {
+/* Sources sit behind a small square (i): a 44px target around a 22px hairline square. */
+.src {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 14px 0 0;
+  justify-content: center;
+  width: 44px; height: 44px;
+  margin: -12px -8px -12px 4px;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--cream);
-  font: 500 13px/1 var(--sans);
-  letter-spacing: 0.04em;
+  vertical-align: middle;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.info-i {
+.src-i {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 22px; height: 22px;
   border: 1px solid var(--line-strong);
   font: 500 12px/1 var(--sans);
   color: var(--cream);
   transition: border-color 200ms var(--ease), color 200ms var(--ease);
 }
-.info-label {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  text-decoration-color: var(--line-strong);
-  transition: text-decoration-color 200ms var(--ease);
-}
-.info:hover .info-i,
-.info[aria-expanded="true"] .info-i { border-color: var(--champ); color: var(--champ-hi); }
-.info:hover .info-label,
-.info[aria-expanded="true"] .info-label { text-decoration-color: var(--champ); }
-.info:focus-visible { outline: 1px solid var(--champ); outline-offset: 4px; }
+.src:hover .src-i, .src[aria-expanded="true"] .src-i { border-color: var(--champ); color: var(--champ-hi); }
+.src:focus-visible { outline: 1px solid var(--champ); outline-offset: -4px; }
 
-/* The tooltip: square, hairline border, on the ground colour so nothing shows through.
-   Desktop: beside the figure, its bottom level with the button. Tablet and phone: opens in place below. */
-.tip {
-  grid-column: 1 / -1;
-  margin-top: 20px;
-  max-width: 760px;
+/* The source note: square, hairline, on the ground so nothing shows through. */
+.src-tip {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.js .src-tip {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 100%;
+  width: min(340px, 100%);
+  margin: 6px 0 0;
+  padding: 12px 14px;
   border: 1px solid var(--line-strong);
   background: var(--ground);
-  padding: 4px 24px;
-  position: relative;
-  z-index: 2;
-}
-.tip-list li {
-  padding: 15px 0 16px;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: 7.25rem 1fr;
-  column-gap: 20px;
-  align-items: baseline;
-}
-.tip-list li:first-child { border-top: 0; }
-.tip-num {
-  font-family: var(--display);
-  font-weight: 300;
-  font-size: 24px;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
   color: var(--cream);
-  font-variant-numeric: tabular-nums lining-nums;
-  white-space: nowrap;
-}
-.tip-cap { font-size: 15px; line-height: 1.5; color: var(--cream); }
-.tip-src { display: block; padding-top: 2px; font-size: 12px; line-height: 1.5; letter-spacing: 0.02em; color: var(--muted); }
-
-@media (min-width: 1280px) {
-  .tip {
-    position: absolute;
-    grid-column: 7 / -1;
-    grid-row: 1 / 5;
-    left: 0; right: 0; bottom: 0;
-    margin: 0;
-    max-width: none;
-  }
-}
-
-/* With JS the tooltip is closed until asked for; without JS it simply shows.
-   Below 1280px it is in the flow, so closed means not rendered (no reserved space). */
-@media (max-width: 1279px) {
-  .js .tip { display: none; }
-  .js .tip.is-open { display: block; }
-}
-.js .tip {
   opacity: 0;
   visibility: hidden;
-  transform: translate3d(0, 6px, 0);
+  transform: translate3d(0, 4px, 0);
   transition: opacity 250ms var(--ease), transform 300ms var(--ease), visibility 0s linear 300ms;
 }
-.js .tip.is-open {
+.js .src-tip.is-open {
   opacity: 1;
   visibility: visible;
   transform: none;
   transition: opacity 250ms var(--ease), transform 300ms var(--ease), visibility 0s;
+}
+html:not(.js) .src { display: none; }
+.ind-fig { position: relative; }
+
+/* Three visible numbers: a hairline ledger in the empty right side. */
+.stats {
+  grid-column: 8 / -1;
+  grid-row: 2 / span 3;
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stat {
+  position: relative;
+  padding: 20px 0 22px;
+  border-top: 1px solid var(--line);
+}
+.stat:last-child { border-bottom: 1px solid var(--line); }
+.stat-num {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(1.9rem, 2.6vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.stat-cap { margin: 8px 0 0; max-width: 34ch; font-size: 15px; line-height: 1.5; color: var(--muted); padding-right: 36px; }
+.stat > .src { position: absolute; top: 8px; right: -10px; margin: 0; }
+.stat > .src-tip { right: 40px; left: auto; top: 8px; width: min(300px, calc(100% - 40px)); }
+
+@media (max-width: 1100px) {
+  .stats { grid-column: 1 / -1; grid-row: auto; margin-top: 48px; max-width: 520px; }
+  /* Below desktop the note opens in place, in the flow, so it never covers another (i). */
+  .js .src-tip, .js .stat > .src-tip { position: static; width: auto; max-width: 520px; margin: 12px 0 0; transform: none; }
+  .js .src-tip:not(.is-open) { display: none; }
+  .stat > .src-tip { margin-bottom: -4px; }
 }
 
 /* =====================================================================
@@ -277,44 +295,97 @@ h2 { margin: 0; font-weight: 300; }
   background: linear-gradient(to bottom, #080807 0%, rgba(8, 8, 7, 0.55) 30%, rgba(8, 8, 7, 0) 62%);
 }
 
+/* Claim ids: one small label per claim in flight (gold swatch for the lead claim, a thin one for the trailing claim). */
+.claim-ids {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 40px;
+  row-gap: 8px;
+  margin-top: clamp(56px, 8vh, 96px);
+  min-height: 20px;
+}
+.cid { display: inline-flex; align-items: center; gap: 12px; font-size: 12.5px; letter-spacing: 0.08em; color: var(--muted); font-variant-numeric: tabular-nums; transition: opacity 600ms var(--ease); }
+.cid i { display: block; width: 28px; height: 1px; background: var(--champ); }
+.cid-1 i { opacity: 0.5; }
+.cid b { font-weight: 400; }
+.js .cid:not(.is-on) { opacity: 0; }
+
+/* The flowchart: step label above the dot, the dot on the line, the glyph and the agent name below. */
 .rail {
+  --line-y: 64px;
   grid-column: 1 / -1;
   position: relative;
   z-index: 3;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
   column-gap: var(--gutter);
-  margin-top: clamp(72px, 11vh, 128px);
-  padding-top: 36px;
+  margin: 20px 0 0;
+  padding: 0 0 clamp(88px, 14vh, 140px);
+  list-style: none;
 }
-.rail::before, .rail::after { content: ""; position: absolute; top: 0; left: 0; height: 1px; }
-.rail::before { right: var(--end, 0px); background: var(--line-strong); }
-.rail::after {
+.rail::before { content: ""; position: absolute; top: var(--line-y); left: 0; right: var(--end, 0px); height: 1px; background: var(--line-strong); }
+
+/* Claim lines: created per claim by sections.js; the static pair shows without JS or with reduced motion. */
+.cl, .cl-static {
+  position: absolute;
+  list-style: none;
+  top: var(--line-y); left: 0;
   width: calc(100% - var(--end, 0px));
+  height: 1px;
+  background: var(--champ);
   transform: scaleX(var(--p, 1));
   transform-origin: 0 0;
-  background: var(--champ);
-  transition: transform 1100ms var(--ease);
+  transition: transform 1100ms var(--ease), opacity 800ms var(--ease);
+  pointer-events: none;
 }
+.cl-1 { top: calc(var(--line-y) + 9px); opacity: 0.5; }
+.cl-static.cl-1 { --p: 0.5; }
+.claims .cl-static { display: none; }
+
 .stop { position: relative; padding-right: 12px; }
 .stop::before {
   content: "";
   position: absolute;
-  top: -40px; left: 0;
+  top: calc(var(--line-y) - 5px); left: 0;
   width: 9px; height: 9px;
   border: 1px solid var(--muted);
   background: var(--ground);
   transition: border-color 300ms var(--ease);
 }
 .stop.is-on::before { border-color: var(--champ); }
-.stop-when { display: block; font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 10px; }
-.stop-who { display: block; font-size: 15px; line-height: 1.45; color: var(--cream); text-wrap: balance; }
-.rail-end { position: relative; padding-left: 4px; min-width: 64px; }
-.rail-end::before { content: ""; position: absolute; top: -40px; left: 4px; width: 9px; height: 9px; border: 1px solid #8ea176; background: var(--ground); }
+.stop-when {
+  display: flex;
+  align-items: flex-end;
+  height: calc(var(--line-y) - 24px);
+  margin-bottom: 24px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  transition: color 700ms var(--ease);
+}
+.glyph { display: block; width: 40px; height: 40px; margin-top: 52px; overflow: visible; }
+.glyph .gb, .glyph .gl { fill: none; stroke: var(--cream); stroke-width: 1.25; stroke-linecap: butt; stroke-linejoin: miter; }
+.glyph .gb { opacity: 0.22; }
+.glyph .gl { opacity: 0.95; }
+.glyph .gl path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1000ms cubic-bezier(0.33, 0, 0.2, 1); }
+.stop-who { display: block; margin-top: 18px; font-size: 15px; line-height: 1.45; color: var(--cream); text-wrap: balance; transition: color 700ms var(--ease); }
+
+/* Greyed until a claim reaches the dot: step and agent go grey to lit, the glyph is built stroke by stroke. */
+.js .stop:not(.is-on) .stop-when { color: rgba(171, 163, 147, 0.4); }
+.js .stop:not(.is-on) .stop-who { color: rgba(233, 226, 210, 0.36); }
+.js .stop:not(.is-on) .glyph .gl path { stroke-dashoffset: 1; }
+
+.rail-end { position: relative; padding-left: 4px; min-width: 64px; list-style: none; }
+.rail-end::before { content: ""; position: absolute; top: calc(var(--line-y) - 5px); left: 4px; width: 9px; height: 9px; border: 1px solid #8ea176; background: var(--ground); }
 .rail-end .stop-when { visibility: hidden; }
-.paid { display: block; font-size: 15px; color: #8ea176; transition: opacity 500ms var(--ease); }
+.paid { display: block; margin-top: 62px; font-size: 15px; color: #8ea176; transition: opacity 500ms var(--ease); }
 .js .hiw:not(.is-done) .paid { opacity: 0; }
-.claim-id { position: absolute; left: 0; top: -70px; font-size: 12.5px; letter-spacing: 0.08em; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph .gl path, .cl, .cl-static, .stop-when, .stop-who { transition: none; }
+}
 
 /* =====================================================================
    4. Book a demo: The trip (demo_r1 option 1)
@@ -376,7 +447,6 @@ h2 { margin: 0; font-weight: 300; }
 @media (max-width: 1024px) {
   .hiw .copy { grid-column: 1 / span 8; }
   .ind-copy > * { grid-column: 1 / span 7; }
-  .ind-copy > .tip { grid-column: 1 / -1; }
 }
 
 /* =====================================================================
@@ -390,9 +460,8 @@ h2 { margin: 0; font-weight: 300; }
   .fig-cap { font-size: 16px; }
   .ind-media { height: 30%; }
   .ind-media img { object-position: 62% 100%; }
-  .tip { margin-top: 16px; padding: 4px 18px; }
-  .tip-list li { grid-template-columns: 1fr; row-gap: 4px; padding: 14px 0 15px; }
-  .tip-num { font-size: 22px; }
+  .stats { margin-top: 36px; }
+  .stat-num { font-size: 2rem; }
 }
 @media (max-width: 760px) {
   .hiw { --pad-top: 104px; }
@@ -400,15 +469,20 @@ h2 { margin: 0; font-weight: 300; }
   .hiw .lede { font-size: 16px; margin-top: 20px; }
   .hiw .copy { grid-column: 1 / -1; }
   .plate { height: 26%; }
-  .rail { grid-template-columns: 1fr; row-gap: 26px; padding: 0 0 0 32px; margin-top: 64px; margin-bottom: 30vh; }
-  .rail::before, .rail::after { top: 4px; left: 4px; width: 1px; right: auto; }
-  .rail::before { bottom: 6px; height: auto; }
-  .rail::after { height: calc(100% - 10px); width: 1px; transform: scaleY(var(--p, 1)); }
-  .stop::before, .rail-end::before { top: 4px; left: -32px; }
-  .stop-when { margin-bottom: 2px; }
+  .claim-ids { margin-top: 40px; flex-direction: column; row-gap: 6px; }
+  .rail { grid-template-columns: 1fr; row-gap: 30px; padding: 0 0 30vh 34px; margin-top: 24px; }
+  .rail::before { top: 4px; bottom: calc(30vh + 6px); left: 4px; right: auto; width: 1px; height: auto; }
+  .cl, .cl-static { top: 4px; left: 4px; width: 1px; height: calc(100% - 30vh - 10px); transform: scaleY(var(--p, 1)); transform-origin: 0 0; }
+  .cl-1 { top: 4px; left: 14px; }
+  .cl-static.cl-1 { --p: 0.5; }
+  .stop { display: grid; grid-template-columns: 40px 1fr; column-gap: 20px; align-items: start; padding-right: 0; }
+  .stop::before, .rail-end::before { top: 4px; left: -34px; }
+  .stop-when { grid-column: 2; grid-row: 1; height: auto; margin: 0 0 4px; }
+  .glyph { grid-column: 1; grid-row: 1 / span 2; margin-top: 0; }
+  .stop-who { grid-column: 2; grid-row: 2; margin-top: 0; }
   .rail-end { padding-left: 0; }
   .rail-end .stop-when { display: none; }
-  .claim-id { position: static; margin-bottom: -6px; }
+  .paid { margin-top: 0; padding-left: 60px; }
 }
 @media (max-width: 759px), (max-aspect-ratio: 4/5) {
   .demo-copy { justify-content: flex-start; padding: calc(var(--mast) + 56px) var(--datum) 0; }
