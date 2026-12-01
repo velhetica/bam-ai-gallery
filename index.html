@@ -12,7 +12,8 @@
     <link rel="preload" href="shared/fonts/Canela-Light-Web.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="site/styles.css" />
     <link rel="stylesheet" href="shared/hero/hero.css" />
-    <script>(function (d) { d.classList.add("js", "hero-js"); setTimeout(function () { d.classList.add("hero-go"); }, 3000); })(document.documentElement);</script>
+    <link rel="stylesheet" href="site/sections.css" />
+    <script>(function (d) { d.classList.add("js", "hero-js"); if ("IntersectionObserver" in window) d.classList.add("rv"); setTimeout(function () { d.classList.add("hero-go"); }, 3000); })(document.documentElement);</script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
   <body>
@@ -53,6 +54,63 @@
           <a class="cta hero-cta" href="mailto:chris@bam.ai" data-in>Request a demo</a>
         </div>
       </section>
+
+      <!-- 2. State of the industry (numbers_r1 b-payoff). Image: fl03-f "Grain of the die", BAM AI Image Library. Figures: see footer Sources. -->
+      <section class="ind rv-sec" id="industry" aria-labelledby="ind-title">
+        <figure class="ind-media rv-media" aria-hidden="true"><img src="industry/b_fl03-f_grain-of-the-die.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" /></figure>
+        <div class="ind-copy">
+          <p class="eyebrow" data-rv style="--i:0">State of the industry</p>
+          <h2 id="ind-title" class="ind-title" data-rv style="--i:1">You shouldn’t have to&nbsp;fight.</h2>
+          <div class="ind-fig" data-rv style="--i:2">
+            <p class="fig-num">80.7<span class="u">%</span></p>
+            <p class="fig-cap">of appealed Medicare Advantage prior auth denials were overturned in 2024. <span class="lift">Only 11.5% were ever&nbsp;appealed.</span></p>
+          </div>
+          <div class="ind-more" data-rv style="--i:3">
+            <button class="info" type="button" aria-expanded="false" aria-controls="ind-tip"><span class="info-i" aria-hidden="true">i</span><span class="info-label">More numbers</span></button>
+            <p class="ind-src">Source: KFF, Medicare Advantage prior authorization determinations in 2024. Prior auth requests, not&nbsp;claims.</p>
+          </div>
+          <div class="tip" id="ind-tip" role="region" aria-label="More numbers on denials">
+            <ol class="tip-list">
+              <li><p class="tip-num">1 in 5</p><p class="tip-cap">in-network claims were denied by ACA marketplace plans on HealthCare.gov in&nbsp;2023 <span class="tip-src">KFF, 2023</span></p></li>
+              <li><p class="tip-num">&lt;1%</p><p class="tip-cap">of denied ACA marketplace claims were ever&nbsp;appealed <span class="tip-src">KFF, 2023</span></p></li>
+              <li><p class="tip-num">1.2 seconds</p><p class="tip-cap">average time per denied claim in Cigna’s PxDx system, per ProPublica’s&nbsp;reporting <span class="tip-src">ProPublica, 2023. Cigna disputes the&nbsp;characterization.</span></p></li>
+              <li><p class="tip-num">13 hours</p><p class="tip-cap">a week that physicians and their staff spend on prior authorization for a single&nbsp;physician <span class="tip-src">AMA, 2025</span></p></li>
+              <li><p class="tip-num">41%</p><p class="tip-cap">of providers now report denial rates of 10% or&nbsp;higher <span class="tip-src">Experian Health, State of Claims&nbsp;2025</span></p></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. How it works (howitworks_r1 B, Follow one claim; bam.ai/product.html pipeline). Image: fl02-f "Die horizon". -->
+      <section class="hiw hiw-b rv-sec is-done" data-dir="b" id="how-it-works" aria-labelledby="hiw-title">
+        <figure class="plate rv-media" aria-hidden="true"><picture><source srcset="hiw/fl02-f.webp" type="image/webp"><img src="hiw/fl02-f.jpg" width="1536" height="1024" alt="" loading="lazy" decoding="async"></picture></figure>
+        <div class="grid">
+          <div class="copy">
+            <p class="eyebrow" data-rv style="--i:0">How it works</p>
+            <h2 id="hiw-title" data-rv style="--i:1">Follow one claim from visit to&nbsp;paid.</h2>
+            <p class="lede" data-rv style="--i:2">The gold line is your claim. Each agent moves it&nbsp;forward.</p>
+          </div>
+          <ol class="rail" data-rv style="--i:3; --p:1">
+            <li class="claim-id" aria-hidden="true">CLAIM 2027-0313</li>
+            <li class="stop is-on"><span class="stop-when">Before the visit</span><span class="stop-who">Verification &amp; eligibility agent</span></li>
+            <li class="stop is-on"><span class="stop-when">Before the procedure</span><span class="stop-who">Prior authorization&nbsp;agent</span></li>
+            <li class="stop is-on"><span class="stop-when">After the visit</span><span class="stop-who">Bill scrubbing &amp; claims agent</span></li>
+            <li class="stop is-on"><span class="stop-when">At payment</span><span class="stop-who">Payment posting agent</span></li>
+            <li class="stop is-on"><span class="stop-when">When they say no</span><span class="stop-who">Denial management &amp; appeals agent</span></li>
+            <li class="rail-end"><span class="stop-when" aria-hidden="true">.</span><span class="paid">Paid</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 4. Book a demo (demo_r1 option 1, The trip). Image: p2d15-b "Head-on convergence". Copy: bam.ai/product.html closing block; CTA wording bam.ai "Book a Demo". -->
+      <section class="demo rv-sec" id="demo" aria-labelledby="demo-title">
+        <figure class="demo-media rv-media" aria-hidden="true"><img src="demo/p2d15b_trip.jpg" width="1024" height="1536" alt="" loading="lazy" decoding="async" /></figure>
+        <div class="demo-copy">
+          <h2 id="demo-title" class="demo-title" data-rv style="--i:0">Bring a denied claim to the&nbsp;demo.</h2>
+          <p class="demo-sub" data-rv style="--i:1">We will show you what an agent does with&nbsp;it.</p>
+          <a class="cta demo-cta" href="mailto:chris@bam.ai" data-rv style="--i:2">Book a demo</a>
+        </div>
+      </section>
     </main>
 
     <!-- The minimal footer: one quiet row; Sources opens a small list below it. -->
@@ -70,6 +128,7 @@
               <li>KFF, MA prior authorization determinations in 2024.</li>
               <li>ProPublica (2023) via Becker’s Payer. Cigna disputes the characterization and says PxDx reviews happen after care.</li>
               <li>AMA prior authorization survey of 1,000 physicians, published March 2025.</li>
+              <li>Experian Health, State of Claims 2025.</li>
             </ol>
           </details>
           <p class="foot-legal">© 2026 Bam AI</p>
@@ -79,5 +138,6 @@
 
     <script src="shared/hero/hero.js" defer></script>
     <script src="site/main.js" defer></script>
+    <script src="site/sections.js" defer></script>
   </body>
 </html>
