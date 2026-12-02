@@ -1,0 +1,34 @@
+/* Bam AI tokens for the /brand/preview/ pages. Values from the live site (public/site/styles.css :root). Palette B only. */
+@font-face {
+  font-family: "Canela";
+  src: url("./fonts/Canela-Light-Web.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ground: #080807;
+  --stone: #181714;
+  --cream: #e9e2d2;
+  --muted: #aba393;
+  --champ: #c8b994;
+  --moss: #8ea176;
+  --terra: #e0aa95;
+  --line: rgba(233, 226, 210, 0.14);
+  --field: rgba(233, 226, 210, 0.03);
+  --datum: clamp(1.5rem, 8vw, 8.5rem);
+  --gutter: clamp(12px, 1.67vw, 24px);
+  --mast: 64px;
+  --mark: 160px;
+  --display: "Canela", "Times New Roman", serif;
+  --sans: Montserrat, system-ui, sans-serif;
+}
+
+@media (max-width: 1024px) {
+  :root { --mark: 150px; }
+}
+
+@media (max-width: 600px) {
+  :root { --mast: 56px; --mark: 140px; }
+}
