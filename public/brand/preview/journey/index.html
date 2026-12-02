@@ -84,6 +84,8 @@ p, li { text-wrap: pretty; }
 .slot > * + * { margin-top: 36px; }
 .slot { margin-top: 28px; }
 .slot.first { margin-top: 0; }
+.room + .room { margin-top: 56px; }
+.pillars .ans { margin-top: 36px; }
 .blk .kick + .display, .blk .kick + .body { margin-top: 12px; }
 .win-wrap { margin-top: 40px; width: min(760px, 100%); }
 .win { position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--stone); aspect-ratio: var(--ar, 4 / 3); }
@@ -112,8 +114,8 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
 .js .card .col { width: min(calc(60vw - var(--datum)), 860px); }
 .card .body { max-width: 26em; }
 .js .cover .col { top: calc(var(--mast) + 22vh); width: calc(60vw - var(--datum)); }
-.js .slot { display: grid; }
-.js .slot > * { grid-area: 1 / 1; margin-top: 0; }
+/* rooms: the lines of a room stack in normal flow (gaps above) and stay; rooms of one scene share the column's top */
+.js .room { position: absolute; left: 0; top: 0; width: 100%; margin-top: 0; }
 .js [data-b] { opacity: 0; visibility: hidden; will-change: opacity, transform; }
 .js .win-wrap { position: absolute; right: var(--datum); top: var(--mast); bottom: 0; margin: 0; display: flex; flex-direction: column; justify-content: center;
   width: min(760px, calc(100vw - 2 * var(--datum) - var(--col) - var(--gap)), calc((var(--vh) - var(--mast) - 200px) * var(--arn, 1.3333))); }
@@ -124,6 +126,24 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
 
 @media (min-width: 760px) and (max-width: 1199px) {
   .body, .sub { font-size: 16px; }
+}
+/* FIX_ACCUMULATE fit: a built room keeps every line on screen, so the tallest rooms get tighter flow gaps (script on only) */
+.js .card .slot > * + * { margin-top: 28px; }
+@media (min-width: 760px) { .js .card .slot .body { max-width: 21em; } }   /* pillar title rooms: the built stack wraps before the plate's lit subject */
+.js .room.tight .slot { margin-top: 20px !important; }
+.js .room.tight .slot > * + * { margin-top: 24px; }
+.js .voice .slot > .body:not(.m) + .body { margin-top: 10px; }
+@media (min-width: 760px) {
+  .refs .slot > * + * { margin-top: 28px; }
+  .refs .t-solo { font-size: clamp(34px, 3.6vw, 56px); max-width: none; }   /* the three statements stack, one line each */
+  .scene.wide { --col: max(440px, min(520px, calc(40vw - var(--datum) + 40px))); }   /* Anduril: the longest room; its window gives up 40px */
+}
+@media (min-width: 760px) and (max-width: 1199px) {
+  .room.tight .t-room { font-size: 30px; }
+  .room.tight .body { line-height: 1.45; }
+  .js .card .room .slot > * + * { margin-top: 22px; }
+  .js .room.tight .slot { margin-top: 16px !important; }
+  .js .room.tight .slot > * + * { margin-top: 20px; }
 }
 
 /* ---------- Phone: type in the top band, window and plate subject below ---------- */
@@ -140,10 +160,6 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
   .t-close { font-size: clamp(36px, 10.6vw, 44px); }
   .sub { margin-top: 18px; }
   .plate { transform-origin: 50% 0%; }
-  .p-fl03c img { object-position: 62% 50%; }
-  .p-fl01a img { object-position: 58% 50%; }
-  .p-fl02a img { object-position: 62% 50%; }
-  .p-fl02b img { object-position: 48% 50%; }
   .plate { background: #000; }   /* phone: the image sits in the lower part of the stage; the plate's own black fills above it, so there is no seam */
   .plate picture { position: absolute; left: 0; right: 0; bottom: 0; top: 36svh; height: auto; }
   .js .cover .col, .js .close .col { top: var(--top); width: var(--col); }
@@ -162,8 +178,56 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
   .js .mast-r { gap: 16px; min-width: 0; }
   .js .mast-back { display: flex; align-items: center; min-height: 44px; line-height: 16px; text-align: right; text-wrap: balance; }
 }
+/* ---------- Why-it-matters takeover (end of c02, c03, c04): full-bleed plate, one centered line, nothing else.
+   Documented exception to "center nothing", for these three screens only (FIX_TAKEAWAY). ---------- */
+.take { position: relative; min-height: 100svh; overflow: hidden; }
+.plate.p-take { inset: 0; height: auto; transform-origin: 50% 50%; }
+.plate.p-take picture { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }   /* full-bleed at every size: no phone top offset */
+.plate.p-take img { object-fit: cover; object-position: 50% 100%; }
+.take-seat { position: relative; z-index: 1; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: calc(var(--mast) + 24px) var(--datum) 24px; }
+.t-why { font-size: clamp(26px, 3.2vw + 12px, 48px); line-height: 1.18; letter-spacing: -0.02em; max-width: min(22em, calc(100vw - 2 * var(--datum))); text-align: center; text-wrap: balance; }
+.js .take { position: absolute; inset: 0; min-height: 0; overflow: visible; }
+.js .take-seat { position: absolute; inset: var(--mast) 0 0 0; min-height: 0; padding: 24px var(--datum); }
+
+/* PLATES-BEGIN (FIX_IMAGERY): one Bam Image Library plate per room. Crop and scale only, nothing edited.
+   Desktop crop: the <picture> is --s times the stage (aspect kept, so the img's cover crop is unchanged) and anchored by
+   --ax / --ay (0 = left / top flush, 1 = right / bottom flush). It moves a plate's lit subject out of the text column. */
+/* flow layout (no script or reduced motion): one plate per chapter as before, the chapter's first (title) plate */
+html:not(.js) .stage > .plate ~ .plate { display: none; }
+@media (min-width: 760px) {
+  .js .plate picture, .plate.p-take picture { position: absolute; width: calc(var(--s, 1) * 100%); height: calc(var(--s, 1) * 100%);
+    left: calc((1 - var(--s, 1)) * var(--ax, 0) * 100%); top: calc((1 - var(--s, 1)) * var(--ay, 0) * 100%); }
+  .js .plate:not(.p-take) { transform-origin: 26% 38%; }   /* zoom pivot in the text stack (dark side): the plate barely moves under the type */
+  .p-p2d03-a { --s: 1.3; --ax: 1; --ay: 1; }     /* the left glow leaves the frame; the ruler lands below the stack */
+  /* og01-cal (c01 p2): uncropped at --s 1; the stack sits on the plate's dark upper-left field, its lit rule lines run below and to the right */
+  .p-tex15-c { --s: 1.8; --ax: 1; --ay: 1; }     /* the top-left glow leaves the frame; the lit frame corner and tile ride above the stack */
+  .p-tex15-c img { object-position: 100% 50%; }
+  .p-tex08-c { --s: 2.2; --ax: 0; --ay: 0.5; }   /* takeover: only the plate's dot-free left field (its sparse embossed dots shimmer under the zoom) */
+  .plate.p-tex08-c img { object-position: 0% 50%; }
+  .p-p2d13-e { --s: 1.5; --ax: 0; --ay: 0.5; }   /* takeover: the lit tile leaves the right edge */
+}
+@media (max-width: 759px) {   /* phones: the image sits low in the stage (top 36svh), type on the black above; show each subject */
+  .p-fl03-c img { object-position: 62% 50%; }
+  .p-fl03-d img { object-position: 72% 50%; }
+  .p-p2d03-a img { object-position: 18% 50%; }
+  .p-og01-cal img { object-position: 78% 50%; }
+  .p-p2d14-b img { object-position: 82% 50%; }
+  .p-p2d12-a img { object-position: 72% 50%; }
+  .p-fl01-a img { object-position: 58% 50%; }
+  .p-tex10-c img { object-position: 82% 50%; }
+  .p-tex15-c img { object-position: 62% 50%; }
+  .p-fl02-a img { object-position: 62% 50%; }
+  .p-tex07-b img { object-position: 82% 50%; }
+  .p-fl02-b img { object-position: 48% 50%; }
+  .p-tex25-b img { object-position: 60% 50%; }
+  .p-dv04-l2 img { object-position: 55% 50%; }
+  .p-p2d08-b img { object-position: 72% 50%; }
+}
+/* PLATES-END */
+
 @media (max-width: 759px) and (max-height: 800px) {
   .plate picture { top: 42svh; }
+  .plate.p-take picture { top: 0; }
   :root { --top: calc(var(--mast) + 18px); }
 
   .t-card { font-size: 44px; }
@@ -181,6 +245,9 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
   html:not(.js) .plate picture { position: static; height: 100%; }
   html:not(.js) .scene { order: 2; }
   html:not(.js) .scene.card, html:not(.js) .scene.cover, html:not(.js) .scene.close { order: 0; min-height: 0; padding-bottom: 40px; }
+  html:not(.js) .take { order: 3; flex: none; }   /* the takeover stays one full-viewport block: plate full-bleed behind the centered line */
+  html:not(.js) .take .plate { position: absolute; inset: 0; height: auto; }
+  html:not(.js) .take .plate picture { position: absolute; }
 }
 </style>
 </head>
@@ -207,102 +274,120 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
 
 <main>
 <!-- 00 Cover -->
-<section class="ch" id="c00" data-beats="3" data-idx="0" data-labels="cover,cover-sub,cover-hold">
+<section class="ch" id="c00" data-beats="7" data-idx="0" data-labels="cover,cover-sub,cover-hold-1,cover-hold-2,cover-hold-3,cover-hold-4,cover-exit">
  <div class="stage">
-  <figure class="plate p-fl03c" data-b="0-2" data-static><picture><source srcset="../shared/plates/fl03-c.webp" type="image/webp"><img src="../shared/plates/fl03-c.jpg" width="960" height="640" alt="" decoding="async" fetchpriority="high"></picture></figure>
+  <figure class="plate p-fl03-c" data-b="0-6" data-plate-room="cover" data-static><picture><source srcset="../shared/plates/fl03-c.webp" type="image/webp"><img src="../shared/plates/fl03-c.jpg" width="1536" height="1024" alt="" decoding="async" fetchpriority="high"></picture></figure>
   <div class="scene full cover">
    <div class="col">
-    <h1 class="display t-cover" data-b="0-2" data-static>Doctors deserve certainty they’ll get paid.</h1>
-    <p class="sub" data-b="1-2">Medical-billing agents, carrying the claim through to&nbsp;payment.</p>
+    <div class="room" data-room="cover">
+     <h1 class="display t-cover" data-b="0-5" data-static>Doctors deserve certainty they’ll get paid.</h1>
+     <p class="sub" data-b="1-5">Medical-billing agents, carrying the claim through to&nbsp;payment.</p>
+    </div>
    </div>
   </div>
  </div>
 </section>
 
 <!-- 01 Pillars -->
-<section class="ch" id="c01" data-beats="10" data-idx="1" data-labels="title,sub,tension-1,answer-1,tension-2,answer-2,tension-3,answer-3,synthesis,synthesis-hold">
+<section class="ch" id="c01" data-beats="34" data-idx="1" data-labels="title,sub,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,tension-1,answer-1,p1-hold-1,p1-hold-2,p1-hold-3,p1-hold-4,p1-exit,tension-2,answer-2,p2-hold-1,p2-hold-2,p2-hold-3,p2-hold-4,p2-exit,tension-3,answer-3,p3-hold-1,p3-hold-2,p3-hold-3,p3-hold-4,p3-exit,synthesis,synthesis-hold-1,synthesis-hold-2,synthesis-hold-3,synthesis-hold-4,synthesis-exit">
  <div class="stage">
-  <figure class="plate p-fl01a" data-b="0-9"><picture><source srcset="../shared/plates/fl01-a.webp" type="image/webp"><img src="../shared/plates/fl01-a.jpg" width="1920" height="1280" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-fl03-d" data-b="0-6" data-plate-room="title"><picture><source srcset="../shared/plates/fl03-d.webp" type="image/webp"><img src="../shared/plates/fl03-d.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-p2d03-a" data-b="7-13" data-plate-room="p1"><picture><source srcset="../shared/plates/p2d03-a.webp" type="image/webp"><img src="../shared/plates/p2d03-a.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-og01-cal" data-b="14-20" data-plate-room="p2"><picture><source srcset="../shared/plates/og01-cal.webp" type="image/webp"><img src="../shared/plates/og01-cal.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-p2d14-b" data-b="21-27" data-plate-room="p3"><picture><source srcset="../shared/plates/p2d14-b.webp" type="image/webp"><img src="../shared/plates/p2d14-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-p2d12-a" data-b="28-33" data-plate-room="synthesis"><picture><source srcset="../shared/plates/p2d12-a.webp" type="image/webp"><img src="../shared/plates/p2d12-a.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <div class="scene full card">
    <div class="col">
-    <div data-b="0-1" data-d="0.15">
-     <p class="kick">Our brand pillars</p>
-     <p class="num">01</p>
-     <h2 class="display t-card">Three ideas hold the system together.</h2>
-    </div>
-    <p class="sub" data-b="1">Three problems the brand must answer.</p>
-   </div>
-  </div>
-  <div class="scene">
-   <div class="col">
-    <div class="slot first">
-     <div class="blk" data-b="2-3"><p class="kick">Tension</p><p class="num">01</p><p class="display t-stmt">AI feels sloppy inside already complex systems.</p></div>
-     <div class="blk" data-b="4-5"><p class="kick">Tension</p><p class="num">02</p><p class="display t-stmt">The people accountable for the money will interrogate the&nbsp;numbers.</p></div>
-     <div class="blk" data-b="6-7"><p class="kick">Tension</p><p class="num">03</p><p class="display t-stmt">AI can drift, degrade and become less reliable over&nbsp;time.</p></div>
-    </div>
-    <div class="slot" style="margin-top:44px">
-     <div class="blk" data-b="3"><p class="kick">Brand answer</p><h3 class="display t-name">Coordinated precision</h3><p class="body m">Calibration and orchestration should reveal an organizing intelligence capable of managing complexity.</p></div>
-     <div class="blk" data-b="5"><p class="kick">Brand answer</p><h3 class="display t-name">Beautiful evidence</h3><p class="body m">Data leads. Clear, beautiful analytics respect the operator and help champion their work.</p></div>
-     <div class="blk" data-b="7"><p class="kick">Brand answer</p><h3 class="display t-name">Durable performance</h3><p class="body m">BAM should communicate endurance, stability and consistency over time.</p></div>
+    <div class="room" data-room="title">
+     <div data-b="0-5" data-d="0.15">
+      <p class="kick">Our brand pillars</p>
+      <p class="num">01</p>
+      <h2 class="display t-card">Three ideas hold the system together.</h2>
+     </div>
+     <p class="sub" data-b="1-5">Three problems the brand must answer.</p>
     </div>
    </div>
   </div>
-  <div class="scene">
+  <div class="scene pillars">
    <div class="col">
-    <div class="blk" data-b="8-9"><p class="kick">Synthesis</p><p class="display t-stmt">BAM coordinates complexity with precision. It makes value visible through beautiful data and delivers performance that&nbsp;endures.</p></div>
+    <div class="room" data-room="p1">
+     <div class="blk" data-b="7-12"><p class="kick">Tension</p><p class="num">01</p><p class="display t-stmt">AI feels sloppy inside already complex systems.</p></div>
+     <div class="blk ans" data-b="8-12"><p class="kick">Brand answer</p><h3 class="display t-name">Coordinated precision</h3><p class="body m">Calibration and orchestration should reveal an organizing intelligence capable of managing complexity.</p></div>
+    </div>
+    <div class="room" data-room="p2">
+     <div class="blk" data-b="14-19"><p class="kick">Tension</p><p class="num">02</p><p class="display t-stmt">The people accountable for the money will interrogate the&nbsp;numbers.</p></div>
+     <div class="blk ans" data-b="15-19"><p class="kick">Brand answer</p><h3 class="display t-name">Beautiful evidence</h3><p class="body m">Data leads. Clear, beautiful analytics respect the operator and help champion their work.</p></div>
+    </div>
+    <div class="room" data-room="p3">
+     <div class="blk" data-b="21-26"><p class="kick">Tension</p><p class="num">03</p><p class="display t-stmt">AI can drift, degrade and become less reliable over&nbsp;time.</p></div>
+     <div class="blk ans" data-b="22-26"><p class="kick">Brand answer</p><h3 class="display t-name">Durable performance</h3><p class="body m">BAM should communicate endurance, stability and consistency over time.</p></div>
+    </div>
+    <div class="room" data-room="synthesis">
+     <div class="blk" data-b="28-32"><p class="kick">Synthesis</p><p class="display t-stmt">BAM coordinates complexity with precision. It makes value visible through beautiful data and delivers performance that&nbsp;endures.</p></div>
+    </div>
    </div>
   </div>
  </div>
 </section>
 
 <!-- 02 Pillar 01: Coordinated precision -->
-<section class="ch" id="c02" data-beats="19" data-idx="2" data-labels="title,sub,definition,why,brands,brands-hold,intuitive,intuitive-why-1,intuitive-why-2,intuitive-why-3,intuitive-takeaway,neko,neko-why-1,neko-why-2,neko-takeaway,iso,iso-why-1,iso-why-2,iso-takeaway">
+<section class="ch" id="c02" data-beats="49" data-idx="2" data-labels="title,sub,definition,why,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,brands,brands-hold-1,brands-hold-2,brands-hold-3,brands-hold-4,brands-exit,intuitive,intuitive-why-1,intuitive-why-2,intuitive-why-3,intuitive-takeaway,intuitive-hold-1,intuitive-hold-2,intuitive-hold-3,intuitive-hold-4,intuitive-exit,neko,neko-why-1,neko-why-2,neko-takeaway,neko-hold-1,neko-hold-2,neko-hold-3,neko-hold-4,neko-exit,iso,iso-why-1,iso-why-2,iso-takeaway,iso-hold-1,iso-hold-2,iso-hold-3,iso-hold-4,iso-exit,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-exit">
  <div class="stage">
-  <figure class="plate p-fl01a" data-b="0-5"><picture><source srcset="../shared/plates/fl01-a.webp" type="image/webp"><img src="../shared/plates/fl01-a.jpg" width="1920" height="1280" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-fl01-a" data-b="0-8" data-plate-room="title"><picture><source srcset="../shared/plates/fl01-a.webp" type="image/webp"><img src="../shared/plates/fl01-a.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-tex10-c" data-b="9-14" data-plate-room="brands"><picture><source srcset="../shared/plates/tex10-c.webp" type="image/webp"><img src="../shared/plates/tex10-c.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-tex15-c" data-b="15-24" data-plate-room="intuitive"><picture><source srcset="../shared/plates/tex15-c.webp" type="image/webp"><img src="../shared/plates/tex15-c.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <div class="scene full card">
    <div class="col">
-    <div data-b="0-3" data-d="0.15">
-     <p class="kick">Pillar 01</p>
-     <p class="num">02</p>
-     <h2 class="display t-card">Coordinated precision</h2>
-    </div>
-    <div class="slot">
-     <p class="sub" data-b="1">Complexity, organized with exactness.</p>
-     <div class="blk" data-b="2"><p class="kick">Definition</p><p class="body">A complex system acting with the focus and exactness of a single instrument.</p></div>
-     <div class="blk" data-b="3"><p class="kick">Why it matters</p><p class="body">Precision is expected in medicine. BAM must bring that same discipline to AI.</p></div>
+    <div class="room" data-room="title">
+     <div data-b="0-7" data-d="0.15">
+      <p class="kick">Pillar 01</p>
+      <p class="num">02</p>
+      <h2 class="display t-card">Coordinated precision</h2>
+     </div>
+     <div class="slot">
+      <p class="sub" data-b="1-7">Complexity, organized with exactness.</p>
+      <div class="blk" data-b="2-7"><p class="kick">Definition</p><p class="body">A complex system acting with the focus and exactness of a single instrument.</p></div>
+      <div class="blk" data-b="3-7"><p class="kick">Why it matters</p><p class="body">Precision is expected in medicine. BAM must bring that same discipline to AI.</p></div>
+     </div>
     </div>
    </div>
   </div>
   <div class="scene card">
    <div class="col">
-    <div data-b="4-5"><p class="kick">Brands who do it well</p><h3 class="display t-head">Complex systems. Singular control.</h3></div>
+    <div class="room" data-room="brands">
+     <div data-b="9-13"><p class="kick">Brands who do it well</p><h3 class="display t-head">Complex systems. Singular control.</h3></div>
+    </div>
    </div>
   </div>
   <!-- Intuitive Surgical: type only -->
   <div class="scene full solo">
    <div class="col">
-    <div data-b="6-10"><p class="kick">Intuitive Surgical</p><h3 class="display t-solo">Precision as an extension of expertise</h3></div>
-    <div class="slot" style="margin-top:36px">
-     <p class="body" data-b="7">Intuitive makes an extraordinarily complex system behave like a single instrument.</p>
-     <p class="body" data-b="8">The technology feels sophisticated, but always controlled.</p>
-     <p class="body" data-b="9">Human judgment remains central.</p>
-     <div class="blk" data-b="10"><p class="kick">BAM takeaway</p><p class="body">BAM should feel like an instrument in the operator’s hands: coordinating complexity, sharpening decisions and performing with exactness.</p></div>
+    <div class="room tight" data-room="intuitive">
+     <div data-b="15-23"><p class="kick">Intuitive Surgical</p><h3 class="display t-solo">Precision as an extension of expertise</h3></div>
+     <div class="slot" style="margin-top:36px">
+      <p class="body" data-b="16-23">Intuitive makes an extraordinarily complex system behave like a single instrument.</p>
+      <p class="body" data-b="17-23">The technology feels sophisticated, but always controlled.</p>
+      <p class="body" data-b="18-23">Human judgment remains central.</p>
+      <div class="blk" data-b="19-23"><p class="kick">BAM takeaway</p><p class="body">BAM should feel like an instrument in the operator’s hands: coordinating complexity, sharpening decisions and performing with exactness.</p></div>
+     </div>
     </div>
    </div>
   </div>
   <!-- Neko Health: three stills travel through one window -->
   <div class="scene full">
    <div class="col">
-    <div data-b="11-14"><p class="kick">Neko Health</p><h3 class="display t-room">Precision across the whole experience</h3></div>
-    <div class="slot" style="margin-top:28px">
-     <p class="body" data-b="12">Neko engineered multiple medical devices to work together and produce one clear picture of a person’s health.</p>
-     <p class="body" data-b="13">The brand carries that coordination through the technology, physical environment, data and clinician experience.</p>
-     <div class="blk" data-b="14"><p class="kick">BAM takeaway</p><p class="body">Precision should extend beyond the product. Every interaction should feel considered, connected and part of one intelligent system.</p></div>
+    <div class="room" data-room="neko">
+     <div data-b="25-32"><p class="kick">Neko Health</p><h3 class="display t-room">Precision across the whole experience</h3></div>
+     <div class="slot" style="margin-top:28px">
+      <p class="body" data-b="26-32">Neko engineered multiple medical devices to work together and produce one clear picture of a person’s health.</p>
+      <p class="body" data-b="27-32">The brand carries that coordination through the technology, physical environment, data and clinician experience.</p>
+      <div class="blk" data-b="28-32"><p class="kick">BAM takeaway</p><p class="body">Precision should extend beyond the product. Every interaction should feel considered, connected and part of one intelligent system.</p></div>
+     </div>
     </div>
    </div>
-   <div class="win-wrap" data-b="11-14" style="--ar:4/3;--arn:1.3333">
+   <div class="win-wrap" data-b="25-32" data-win-room="neko" style="--ar:4/3;--arn:1.3333">
     <div class="win neko">
-     <div class="track" data-track="12.5-14.5">
+     <div class="track" data-track="25-32.78">
       <picture><source srcset="img/neko-body-scan.webp" type="image/webp"><img src="img/neko-body-scan.jpg" width="1600" height="1200" alt="Neko Health" decoding="async" loading="lazy"></picture>
       <picture><source srcset="img/neko-birmingham-clinic.webp" type="image/webp"><img src="img/neko-birmingham-clinic.jpg" width="1191" height="893" alt="Neko Health" decoding="async" loading="lazy"></picture>
       <picture><source srcset="img/neko-cardio-tissue.webp" type="image/webp"><img src="img/neko-cardio-tissue.jpg" width="1600" height="2134" alt="Neko Health" decoding="async" loading="lazy"></picture>
@@ -314,80 +399,100 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
   <!-- Isomorphic Labs: render on black -->
   <div class="scene full">
    <div class="col">
-    <div data-b="15-18"><p class="kick">Isomorphic Labs</p><h3 class="display t-room">Precision as a living system</h3></div>
-    <div class="slot" style="margin-top:28px">
-     <p class="body" data-b="16">Its identity turns computational biology into a coherent visual language.</p>
-     <p class="body" data-b="17">Typography, information, motion and modular forms follow an underlying grid, allowing the system to change without losing its logic.</p>
-     <div class="blk" data-b="18"><p class="kick">BAM takeaway</p><p class="body">Build a visual system that can evolve while remaining exact. Intelligence should appear in the relationship between elements, not through obvious AI imagery.</p></div>
+    <div class="room" data-room="iso">
+     <div data-b="34-41"><p class="kick">Isomorphic Labs</p><h3 class="display t-room">Precision as a living system</h3></div>
+     <div class="slot" style="margin-top:28px">
+      <p class="body" data-b="35-41">Its identity turns computational biology into a coherent visual language.</p>
+      <p class="body" data-b="36-41">Typography, information, motion and modular forms follow an underlying grid, allowing the system to change without losing its logic.</p>
+      <div class="blk" data-b="37-41"><p class="kick">BAM takeaway</p><p class="body">Build a visual system that can evolve while remaining exact. Intelligence should appear in the relationship between elements, not through obvious AI imagery.</p></div>
+     </div>
     </div>
    </div>
-   <div class="win-wrap" data-b="15-18" style="--ar:4/3;--arn:1.3333">
+   <div class="win-wrap" data-b="34-41" data-win-room="iso" style="--ar:4/3;--arn:1.3333">
     <div class="win contain black">
      <picture><source srcset="img/isomorphic-hero.webp" type="image/webp"><img src="img/isomorphic-hero.jpg" width="1600" height="1562" alt="Isomorphic Labs" decoding="async" loading="lazy"></picture>
     </div>
     <p class="credit">Isomorphic Labs, isomorphiclabs.com</p>
    </div>
   </div>
+  <div class="take" data-room="why" data-roomtype="take">
+   <figure class="plate p-take p-fl02-f" data-b="43-48" data-plate-room="why"><picture><source srcset="../shared/plates/fl02-f.webp" type="image/webp"><img src="../shared/plates/fl02-f.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+   <div class="take-seat"><p class="display t-why" data-b="43-47">Precision is expected in medicine. BAM must bring that same discipline to AI.</p></div>
+  </div>
  </div>
 </section>
 
 <!-- 03 Pillar 02: Beautiful evidence -->
-<section class="ch" id="c03" data-beats="6" data-idx="3" data-labels="title,sub,answer,bloomberg,morningstar,moodys">
+<section class="ch" id="c03" data-beats="22" data-idx="3" data-labels="title,sub,answer,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,bloomberg,morningstar,moodys,refs-hold-1,refs-hold-2,refs-hold-3,refs-hold-4,refs-exit,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-exit">
  <div class="stage">
-  <figure class="plate p-fl02a" data-b="0-2"><picture><source srcset="../shared/plates/fl02-a.webp" type="image/webp"><img src="../shared/plates/fl02-a.jpg" width="960" height="640" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-fl02-a" data-b="0-7" data-plate-room="title"><picture><source srcset="../shared/plates/fl02-a.webp" type="image/webp"><img src="../shared/plates/fl02-a.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-tex07-b" data-b="8-15" data-plate-room="refs"><picture><source srcset="../shared/plates/tex07-b.webp" type="image/webp"><img src="../shared/plates/tex07-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <div class="scene full card">
    <div class="col">
-    <div data-b="0-2" data-d="0.15">
-     <p class="kick">Pillar 02</p>
-     <p class="num">03</p>
-     <h2 class="display t-card">Beautiful evidence</h2>
-    </div>
-    <div class="slot">
-     <p class="sub" data-b="1">Value, made visible.</p>
-     <div class="blk" data-b="2"><p class="kick">Brand answer</p><p class="body">Data leads. Clear, beautiful analytics respect the operator and help champion their work.</p></div>
+    <div class="room" data-room="title">
+     <div data-b="0-6" data-d="0.15">
+      <p class="kick">Pillar 02</p>
+      <p class="num">03</p>
+      <h2 class="display t-card">Beautiful evidence</h2>
+     </div>
+     <div class="slot">
+      <p class="sub" data-b="1-6">Value, made visible.</p>
+      <div class="blk" data-b="2-6"><p class="kick">Brand answer</p><p class="body">Data leads. Clear, beautiful analytics respect the operator and help champion their work.</p></div>
+     </div>
     </div>
    </div>
   </div>
-  <div class="scene full solo">
+  <div class="scene full solo refs">
    <div class="col">
-    <div class="slot first">
-     <div data-b="3"><p class="kick">Bloomberg</p><h3 class="display t-solo">Density becomes confidence.</h3></div>
-     <div data-b="4"><p class="kick">Morningstar</p><h3 class="display t-solo">Signals become recognizable.</h3></div>
-     <div data-b="5"><p class="kick">Moody’s</p><h3 class="display t-solo">Analysis becomes institutional trust.</h3></div>
+    <div class="room" data-room="refs">
+     <div class="slot first">
+      <div data-b="8-14"><p class="kick">Bloomberg</p><h3 class="display t-solo">Density becomes confidence.</h3></div>
+      <div data-b="9-14"><p class="kick">Morningstar</p><h3 class="display t-solo">Signals become recognizable.</h3></div>
+      <div data-b="10-14"><p class="kick">Moody’s</p><h3 class="display t-solo">Analysis becomes institutional trust.</h3></div>
+     </div>
     </div>
    </div>
+  </div>
+  <div class="take" data-room="why" data-roomtype="take">
+   <figure class="plate p-take p-tex08-c" data-b="16-21" data-plate-room="why"><picture><source srcset="../shared/plates/tex08-c.webp" type="image/webp"><img src="../shared/plates/tex08-c.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+   <div class="take-seat"><p class="display t-why" data-b="16-20">People accountable for the money will interrogate the numbers. BAM treats that scrutiny as a design requirement: analytics must be accurate, legible, and beautiful enough to invite attention.</p></div>
   </div>
  </div>
 </section>
 
 <!-- 04 Pillar 03: Durable performance -->
-<section class="ch" id="c04" data-beats="14" data-idx="4" data-labels="title,sub,definition,why,harvey,harvey-why-1,harvey-takeaway,palantir,palantir-why-1,palantir-takeaway,anduril,anduril-why-1,anduril-why-2,anduril-takeaway">
+<section class="ch" id="c04" data-beats="40" data-idx="4" data-labels="title,sub,definition,why,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,harvey,harvey-why-1,harvey-takeaway,harvey-hold-1,harvey-hold-2,harvey-hold-3,harvey-hold-4,harvey-exit,palantir,palantir-why-1,palantir-takeaway,palantir-hold-1,palantir-hold-2,palantir-hold-3,palantir-hold-4,palantir-exit,anduril,anduril-why-1,anduril-why-2,anduril-takeaway,anduril-hold-1,anduril-hold-2,anduril-hold-3,anduril-hold-4,anduril-exit,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-exit">
  <div class="stage">
-  <figure class="plate p-fl02b" data-b="0-3"><picture><source srcset="../shared/plates/fl02-b.webp" type="image/webp"><img src="../shared/plates/fl02-b.jpg" width="960" height="640" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-fl02-b" data-b="0-8" data-plate-room="title"><picture><source srcset="../shared/plates/fl02-b.webp" type="image/webp"><img src="../shared/plates/fl02-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-tex25-b" data-b="17-24" data-plate-room="palantir"><picture><source srcset="../shared/plates/tex25-b.webp" type="image/webp"><img src="../shared/plates/tex25-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <div class="scene full card">
    <div class="col">
-    <div data-b="0-3" data-d="0.15">
-     <p class="kick">Pillar 03</p>
-     <p class="num">04</p>
-     <h2 class="display t-card">Durable performance</h2>
-    </div>
-    <div class="slot">
-     <p class="sub" data-b="1">A standard that holds over time.</p>
-     <div class="blk" data-b="2"><p class="kick">Definition</p><p class="body">Performance that holds its standard as conditions change and time passes.</p></div>
-     <div class="blk" data-b="3"><p class="kick">Why it matters</p><p class="body">AI can drift, degrade and become less reliable.</p></div>
+    <div class="room" data-room="title">
+     <div data-b="0-7" data-d="0.15">
+      <p class="kick">Pillar 03</p>
+      <p class="num">04</p>
+      <h2 class="display t-card">Durable performance</h2>
+     </div>
+     <div class="slot">
+      <p class="sub" data-b="1-7">A standard that holds over time.</p>
+      <div class="blk" data-b="2-7"><p class="kick">Definition</p><p class="body">Performance that holds its standard as conditions change and time passes.</p></div>
+      <div class="blk" data-b="3-7"><p class="kick">Why it matters</p><p class="body">AI can drift, degrade and become less reliable.</p></div>
+     </div>
     </div>
    </div>
   </div>
   <!-- Harvey -->
   <div class="scene full">
    <div class="col">
-    <div data-b="4-6"><p class="kick">Harvey</p><h3 class="display t-room">AI with institutional gravity</h3></div>
-    <div class="slot" style="margin-top:28px">
-     <p class="body" data-b="5">Harvey makes frontier technology feel native to one of the world’s most established professions.</p>
-     <div class="blk" data-b="6"><p class="kick">BAM takeaway</p><p class="body">BAM should feel less like software being trialed and more like infrastructure an institution can rely on.</p></div>
+    <div class="room" data-room="harvey">
+     <div data-b="9-15"><p class="kick">Harvey</p><h3 class="display t-room">AI with institutional gravity</h3></div>
+     <div class="slot" style="margin-top:28px">
+      <p class="body" data-b="10-15">Harvey makes frontier technology feel native to one of the world’s most established professions.</p>
+      <div class="blk" data-b="11-15"><p class="kick">BAM takeaway</p><p class="body">BAM should feel less like software being trialed and more like infrastructure an institution can rely on.</p></div>
+     </div>
     </div>
    </div>
-   <div class="win-wrap" data-b="4-6" style="--ar:1600/872;--arn:1.8349">
+   <div class="win-wrap" data-b="9-15" data-win-room="harvey" style="--ar:1600/872;--arn:1.8349">
     <div class="win">
      <picture><source srcset="img/harvey-command-center.webp" type="image/webp"><img src="img/harvey-command-center.jpg" width="1600" height="872" alt="Harvey" decoding="async" loading="lazy"></picture>
     </div>
@@ -397,73 +502,91 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
   <!-- Palantir: type only -->
   <div class="scene full solo">
    <div class="col">
-    <div data-b="7-9"><p class="kick">Palantir</p><h3 class="display t-solo">Software as critical infrastructure</h3></div>
-    <div class="slot" style="margin-top:36px">
-     <p class="body" data-b="8">Palantir presents its technology as an operating layer for institutions that cannot fail.</p>
-     <div class="blk" data-b="9"><p class="kick">BAM takeaway</p><p class="body">Communicate durability through continuous operation: consistency, maintenance, governance and control. BAM should feel capable of evolving without disrupting the institution that depends on it.</p></div>
+    <div class="room" data-room="palantir">
+     <div data-b="17-23"><p class="kick">Palantir</p><h3 class="display t-solo">Software as critical infrastructure</h3></div>
+     <div class="slot" style="margin-top:36px">
+      <p class="body" data-b="18-23">Palantir presents its technology as an operating layer for institutions that cannot fail.</p>
+      <div class="blk" data-b="19-23"><p class="kick">BAM takeaway</p><p class="body">Communicate durability through continuous operation: consistency, maintenance, governance and control. BAM should feel capable of evolving without disrupting the institution that depends on it.</p></div>
+     </div>
     </div>
    </div>
   </div>
   <!-- Anduril -->
-  <div class="scene full">
+  <div class="scene full wide">
    <div class="col">
-    <div data-b="10-13"><p class="kick">Anduril</p><h3 class="display t-room">Performance proven in the field</h3></div>
-    <div class="slot" style="margin-top:28px">
-     <p class="body" data-b="11">Anduril makes AI feel like hardened operational infrastructure.</p>
-     <p class="body" data-b="12">Its Lattice platform connects and coordinates thousands of autonomous systems supporting real-world operations; the brand expresses that through engineered objects, cinematic field photography, technical specifications and uncompromising typography.</p>
-     <div class="blk" data-b="13"><p class="kick">BAM takeaway</p><p class="body">BAM should look built for environments where failure has consequences. Durability becomes visible when intelligence continues to coordinate, adapt and perform under real operational pressure.</p></div>
+    <div class="room tight" data-room="anduril">
+     <div data-b="25-32"><p class="kick">Anduril</p><h3 class="display t-room">Performance proven in the field</h3></div>
+     <div class="slot" style="margin-top:28px">
+      <p class="body" data-b="26-32">Anduril makes AI feel like hardened operational infrastructure.</p>
+      <p class="body" data-b="27-32">Its Lattice platform connects and coordinates thousands of autonomous systems supporting real-world operations; the brand expresses that through engineered objects, cinematic field photography, technical specifications and uncompromising typography.</p>
+      <div class="blk" data-b="28-32"><p class="kick">BAM takeaway</p><p class="body">BAM should look built for environments where failure has consequences. Durability becomes visible when intelligence continues to coordinate, adapt and perform under real operational pressure.</p></div>
+     </div>
     </div>
    </div>
-   <div class="win-wrap" data-b="10-13" style="--ar:16/9;--arn:1.7778">
+   <div class="win-wrap" data-b="25-32" data-win-room="anduril" style="--ar:16/9;--arn:1.7778">
     <div class="win">
      <picture><source srcset="img/anduril-field.webp" type="image/webp"><img src="img/anduril-field.jpg" width="1600" height="900" alt="Anduril" decoding="async" loading="lazy"></picture>
     </div>
     <p class="credit">Anduril, anduril.com</p>
    </div>
   </div>
+  <div class="take" data-room="why" data-roomtype="take">
+   <figure class="plate p-take p-p2d13-e" data-b="34-39" data-plate-room="why"><picture><source srcset="../shared/plates/p2d13-e.webp" type="image/webp"><img src="../shared/plates/p2d13-e.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+   <div class="take-seat"><p class="display t-why" data-b="34-38">AI can drift, degrade and become less reliable. In high-stakes financial work, trust is earned through consistent performance, every day, over time and under pressure.</p></div>
+  </div>
  </div>
 </section>
 
 <!-- 05 Voice -->
-<section class="ch" id="c05" data-beats="10" data-idx="5" data-labels="title,body,pair-1,pair-2,pair-3,pair-4,pair-5,line-1,line-2,line-3">
+<section class="ch" id="c05" data-beats="15" data-idx="5" data-labels="title,body,pair-1,pair-2,pair-3,pair-4,pair-5,line-1,line-2,line-3,voice-hold-1,voice-hold-2,voice-hold-3,voice-hold-4,voice-exit">
  <div class="stage">
+  <figure class="plate p-dv04-l2" data-b="0-14" data-plate-room="voice"><picture><source srcset="../shared/plates/dv04-l2.webp" type="image/webp"><img src="../shared/plates/dv04-l2.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <div class="scene full voice">
    <div class="col">
-    <div data-b="0-9" data-d="0.1">
-     <p class="kick">Voice</p>
-     <p class="num">05</p>
-     <h2 class="display t-head">Say exactly what happened.</h2>
+    <div class="room" data-room="voice">
+     <div data-b="0-13" data-d="0.1">
+      <p class="kick">Voice</p>
+      <p class="num">05</p>
+      <h2 class="display t-head">Say exactly what happened.</h2>
+     </div>
+     <div class="slot">
+      <p class="body m" data-b="1-13">BAM’s language is direct, specific, and operational. It replaces ambiguity with status, action, and consequence.</p>
+      <p class="body" data-b="7-13">Prefer evidence over adjectives.</p>
+      <p class="body" data-b="8-13">Active verbs over AI mythology.</p>
+      <p class="body" data-b="9-13">One clear answer over five impressive claims.</p>
+     </div>
+     <ol class="pairs">
+      <li class="pair" data-b="2-13"><span>Eligibility</span><span>Verified</span></li>
+      <li class="pair" data-b="3-13"><span>Prior authorization</span><span>Approved</span></li>
+      <li class="pair" data-b="4-13"><span>Denial</span><span>Identified</span></li>
+      <li class="pair" data-b="5-13"><span>Appeal</span><span>Filed</span></li>
+      <li class="pair" data-b="6-13"><span>Payment</span><span>Posted</span></li>
+     </ol>
     </div>
-    <div class="slot">
-     <p class="body m" data-b="1-6">BAM’s language is direct, specific, and operational. It replaces ambiguity with status, action, and consequence.</p>
-     <p class="body" data-b="7">Prefer evidence over adjectives.</p>
-     <p class="body" data-b="8">Active verbs over AI mythology.</p>
-     <p class="body" data-b="9">One clear answer over five impressive claims.</p>
-    </div>
-    <ol class="pairs">
-     <li class="pair" data-b="2-9"><span>Eligibility</span><span>Verified</span></li>
-     <li class="pair" data-b="3-9"><span>Prior authorization</span><span>Approved</span></li>
-     <li class="pair" data-b="4-9"><span>Denial</span><span>Identified</span></li>
-     <li class="pair" data-b="5-9"><span>Appeal</span><span>Filed</span></li>
-     <li class="pair" data-b="6-9"><span>Payment</span><span>Posted</span></li>
-    </ol>
    </div>
   </div>
  </div>
 </section>
 
-<!-- 06 Close -->
+<!-- 06 Close: the end of the page, no exit -->
 <section class="ch" id="c06" data-beats="3" data-idx="5" data-labels="close,close-plate,close-hold">
  <div class="stage">
-  <figure class="plate p-fl02b" data-b="1-2"><picture><source srcset="../shared/plates/fl02-b.webp" type="image/webp"><img src="../shared/plates/fl02-b.jpg" width="960" height="640" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-p2d08-b" data-b="0-2" data-plate-room="close"><picture><source srcset="../shared/plates/p2d08-b.webp" type="image/webp"><img src="../shared/plates/p2d08-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <div class="scene full close">
    <div class="col">
-    <p class="display t-close" data-b="0-2">The system can be complex. The experience cannot feel complicated.</p>
+    <div class="room" data-room="close" data-roomtype="end">
+     <p class="display t-close" data-b="0-2">The system can be complex. The experience cannot feel complicated.</p>
+    </div>
    </div>
   </div>
  </div>
 </section>
 </main>
+
+
+
+
+
 <script src="journey.js"></script>
 </body>
 </html>
