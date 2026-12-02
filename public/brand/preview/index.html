@@ -31,6 +31,7 @@
     .row-name { font-family: var(--display); font-weight: 300; font-size: clamp(1.75rem, 3vw, 2.25rem); letter-spacing: -0.02em; line-height: 1.15; }
     .row-note { font-size: 14px; color: var(--muted); }
     .row:hover .row-name { color: var(--champ); }
+    .row-out .row-name { color: var(--muted); }
     .note { margin-top: 40px; max-width: 36rem; font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted); }
   </style>
 </head>
@@ -44,18 +45,22 @@
   </header>
   <main>
     <p class="eyebrow">Brand system</p>
-    <h1>Two motion treatments for the brand system&nbsp;page.</h1>
+    <h1>One soft treatment for the brand system&nbsp;page.</h1>
     <div class="list">
-      <a class="row" href="t1/">
-        <span class="row-name">Raking light</span>
-        <span class="row-note">T1</span>
+      <a class="row" href="t3/">
+        <span class="row-name">Soft fade</span>
+        <span class="row-note">T3</span>
       </a>
-      <a class="row" href="t2/">
+      <a class="row row-out" href="t1/">
+        <span class="row-name">Raking light</span>
+        <span class="row-note">T1, rejected</span>
+      </a>
+      <a class="row row-out" href="t2/">
         <span class="row-name">Depth drift</span>
-        <span class="row-note">T2</span>
+        <span class="row-note">T2, rejected</span>
       </a>
     </div>
-    <p class="note">A preview. It is not linked from the homepage, and it is not indexed.</p>
+    <p class="note">T1 and T2 were rejected as too bouncy. T3 fades each chapter into the next with a slow 3% zoom. A preview. It is not linked from the homepage, and it is not indexed.</p>
   </main>
 </body>
 </html>
