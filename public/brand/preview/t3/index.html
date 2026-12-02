@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080807">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<title>Brand system, motion T3: Soft fade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="../shared/fonts/Canela-Light-Web.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared/tokens.css">
+<script>document.documentElement.className = 'js';</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--cream); font-family: var(--sans); font-size: 16px; font-weight: 400; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+h1, h2, h3, p, ol { margin: 0; padding: 0; }
+ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 1px solid var(--cream); outline-offset: 4px; }
+p, li { text-wrap: pretty; }
+
+/* Masthead: solid ground band, official wordmark left */
+.mast { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--mast); background: var(--ground); border-bottom: 1px solid var(--line); }
+.mast-inner { display: flex; align-items: center; justify-content: space-between; height: 100%; padding-inline: var(--datum); }
+.mast-back { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; color: var(--muted); line-height: 44px; }
+.mast-back:hover { color: var(--cream); }
+.mast-mark { display: block; width: var(--mark); }
+.mast-mark img { display: block; width: 100%; height: auto; }
+
+.eyebrow { font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; line-height: 1.4; color: var(--muted); }
+.display { font-family: var(--display); font-weight: 300; letter-spacing: -0.02em; line-height: 1.06; color: var(--cream); text-wrap: balance; }
+
+/* Stage: full-bleed plates stacked in one fixed frame. Square edges. Only opacity and a slow zoom ever change. */
+.stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--ground); }
+.plate { position: absolute; inset: 0; margin: 0; transform-origin: 0% 50%; }
+.plate picture, .plate img { display: block; width: 100%; height: 100%; }
+.plate img { max-width: none; object-fit: cover; object-position: 0% 50%; }
+.plate:not(:first-child) { opacity: 0; }
+
+/* Copy: stacked in one place, one chapter visible at a time. Without script it is plain flowing text. */
+main { position: relative; z-index: 1; }
+.copy { padding: calc(var(--mast) + clamp(40px, 9vh, 96px)) var(--datum) 64px; }
+.copy-in { max-width: calc(40vw - var(--datum)); min-width: 17rem; }
+.copy-cover { padding-top: 40vh; }
+.cover-title { font-size: clamp(3rem, 4.2vw, 3.75rem); max-width: 8.6em; }
+.cover-sub { margin-top: 28px; max-width: 22em; line-height: 1.5; color: var(--muted); }
+.ch-title { margin-top: 20px; font-size: clamp(2.5rem, 3.6vw, 3.25rem); max-width: 7.5em; }
+.lead { margin-top: 20px; color: var(--muted); line-height: 1.5; }
+.why { margin-top: 20px; color: var(--muted); line-height: 1.5; }
+.rows { margin-top: 32px; }
+.row { padding: 14px 0; border-top: 1px solid var(--line); }
+.row:last-child { border-bottom: 1px solid var(--line); }
+.row-name { display: block; font-weight: 500; color: var(--cream); }
+.row-line { display: block; color: var(--muted); line-height: 1.5; }
+.row-tension { color: var(--cream); line-height: 1.5; }
+.pair { display: flex; justify-content: space-between; gap: 16px; }
+.pair span:last-child { color: var(--cream); }
+.name-display { font-family: var(--display); font-weight: 300; font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.15; color: var(--cream); }
+.synth { margin-top: 28px; color: var(--cream); line-height: 1.5; }
+
+.js .stick { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.js .copy { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.js .copy:first-child { opacity: 1; visibility: visible; }
+.js .copy.live { visibility: visible; }
+.js .copy a { pointer-events: auto; }
+.js .spacer { height: 1px; }
+
+/* Phone: type in the top band, plate subject below, as on T1 and T2 */
+@media (max-width: 759px) {
+  .plate { transform-origin: 50% 0%; }
+  .plate:nth-child(1) img { object-position: 30% 50%; }
+  .plate:nth-child(2) img { object-position: 15% 50%; }
+  .plate:nth-child(3) img { object-position: 35% 50%; }
+  .plate:nth-child(4) img { object-position: 22% 50%; }
+  .copy, .copy-cover { padding-top: calc(var(--mast) + 24px); }
+  .copy-in { max-width: none; min-width: 0; }
+  .cover-title { font-size: 3rem; max-width: 7.4em; }
+  .cover-sub { margin-top: 20px; max-width: 15em; }
+  .ch-title { margin-top: 16px; font-size: 2.5rem; }
+  .rows { margin-top: 24px; }
+  .row { padding: 8px 0; line-height: 1.4; }
+  .name-display { font-size: 1.5rem; }
+}
+@media (max-width: 759px) and (max-height: 800px) {
+  .plate { top: 11svh; bottom: -11svh; }   /* short phones: seat the subject lower so it stays clear of the copy */
+  .copy, .copy-cover { padding-top: calc(var(--mast) + 16px); }
+  .ch-title { margin-top: 10px; font-size: 2.25rem; }
+  .why, .lead { margin-top: 12px; line-height: 1.4; }
+  .rows { margin-top: 16px; }
+  .row { padding: 6px 0; }
+  .row-line { line-height: 1.35; }
+}
+@media (min-width: 760px) and (max-width: 1100px) {
+  .copy-in { max-width: 17rem; }
+}
+/* Reduced motion: no zoom, no scroll-linked drift. Plates and copy simply fade, linear, 600ms. */
+@media (prefers-reduced-motion: reduce) {
+  .js .plate, .js .copy { transition: opacity 600ms linear, visibility 0s linear 600ms; }
+  .js .copy.live { transition: opacity 600ms linear, visibility 0s; }
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-inner">
+    <a class="mast-mark" href="../" aria-label="Bam AI, all previews"><img src="../shared/wordmark.svg" width="618" height="78" alt="Bam AI"></a>
+    <a class="mast-back" href="../">Soft fade</a>
+  </div>
+</header>
+
+<div class="stage" aria-hidden="true">
+  <figure class="plate"><picture><source srcset="../shared/plates/fl03-c.webp" type="image/webp"><img src="../shared/plates/fl03-c.jpg" width="960" height="640" alt="" decoding="async"></picture></figure>
+  <figure class="plate"><picture><source srcset="../shared/plates/fl01-a.webp" type="image/webp"><img src="../shared/plates/fl01-a.jpg" width="1920" height="1280" alt="" decoding="async"></picture></figure>
+  <figure class="plate"><picture><source srcset="../shared/plates/fl02-a.webp" type="image/webp"><img src="../shared/plates/fl02-a.jpg" width="960" height="640" alt="" decoding="async"></picture></figure>
+  <figure class="plate"><picture><source srcset="../shared/plates/fl02-b.webp" type="image/webp"><img src="../shared/plates/fl02-b.jpg" width="960" height="640" alt="" decoding="async"></picture></figure>
+</div>
+
+<main>
+ <div class="stick">
+  <section class="copy copy-cover" data-plate="0" aria-label="Brand system">
+    <div class="copy-in">
+      <h1 class="display cover-title">Doctors deserve certainty they’ll get&nbsp;paid.</h1>
+      <p class="cover-sub">Medical-billing agents, carrying the claim through to&nbsp;payment.</p>
+    </div>
+  </section>
+
+  <section class="copy" data-plate="1" aria-label="Our brand pillars">
+    <div class="copy-in">
+      <p class="eyebrow">Our brand pillars</p>
+      <h2 class="display ch-title">Three ideas hold the system&nbsp;together.</h2>
+      <p class="lead">Three problems the brand must answer.</p>
+      <ol class="rows">
+        <li class="row row-tension">AI feels sloppy inside already complex systems.</li>
+        <li class="row row-tension">The people accountable for the money will interrogate the numbers.</li>
+        <li class="row row-tension">AI can drift, degrade and become less reliable over time.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="copy" data-plate="1" aria-label="Brand answer">
+    <div class="copy-in">
+      <p class="eyebrow">Brand answer</p>
+      <ol class="rows">
+        <li class="row"><h3 class="name-display">Coordinated precision</h3><span class="row-line">Complexity, organized with exactness.</span></li>
+        <li class="row"><h3 class="name-display">Beautiful evidence</h3><span class="row-line">Value, made visible.</span></li>
+        <li class="row"><h3 class="name-display">Durable performance</h3><span class="row-line">A standard that holds over time.</span></li>
+      </ol>
+      <p class="synth">BAM coordinates complexity with precision. It makes value visible through beautiful data and delivers performance that endures.</p>
+    </div>
+  </section>
+
+  <section class="copy" data-plate="2" aria-label="Brands who do it well">
+    <div class="copy-in">
+      <p class="eyebrow">Brands who do it well</p>
+      <p class="why">Precision is expected in medicine. BAM must bring that same discipline to AI.</p>
+      <h2 class="display ch-title">Complex systems. Singular control.</h2>
+      <ol class="rows">
+        <li class="row"><span class="row-name">Intuitive Surgical</span><span class="row-line">Precision as an extension of expertise</span></li>
+        <li class="row"><span class="row-name">Neko Health</span><span class="row-line">Precision across the whole experience</span></li>
+        <li class="row"><span class="row-name">Isomorphic Labs</span><span class="row-line">Precision as a living system</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="copy" data-plate="3" aria-label="Voice">
+    <div class="copy-in">
+      <p class="eyebrow">Voice</p>
+      <h2 class="display ch-title">Say exactly what happened.</h2>
+      <p class="lead">BAM’s language is direct, specific, and operational. It replaces ambiguity with status, action, and consequence.</p>
+      <ol class="rows">
+        <li class="row">Eligibility Verified</li>
+        <li class="row">Prior authorization Approved</li>
+        <li class="row">Denial Identified</li>
+        <li class="row">Appeal Filed</li>
+        <li class="row">Payment Posted</li>
+      </ol>
+    </div>
+  </section>
+ </div>
+ <div class="spacer" aria-hidden="true"></div>
+</main>
+<script src="t3.js"></script>
+</body>
+</html>
