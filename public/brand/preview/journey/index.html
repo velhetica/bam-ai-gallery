@@ -26,6 +26,7 @@ img { display: block; max-width: 100%; }
 p, li { text-wrap: pretty; }
 
 :root {
+  --rule: rgba(233, 226, 210, 0.42);   /* FIX4: the --line cream, raised so a 1px rule reads over a plate */
   --col: max(400px, min(520px, calc(40vw - var(--datum))));
   --gap: clamp(40px, 4vw, 72px);
   --top: calc(var(--mast) + clamp(40px, 12vh, 120px));
@@ -48,21 +49,18 @@ p, li { text-wrap: pretty; }
 
 /* Chapter index: bottom-left at the datum */
 .idx { display: none; }
-.js .idx { display: flex; flex-direction: column; position: fixed; left: var(--datum); bottom: calc(var(--cue, 16px) + 8px); z-index: 40; }   /* FIX3: sits just above the scroll cue's travel */
+.js .idx { display: flex; flex-direction: column; position: fixed; left: var(--datum); bottom: 24px; z-index: 40; }
 .idx a { align-self: flex-start; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--muted); }
 .idx a.on { color: var(--cream); }
 .idx a:hover { color: var(--cream); }
-@media (max-height: 860px) { .idx a { line-height: 16px; } }   /* FIX3: short desktops: tighter list so the raised index keeps clear of the tallest rooms */
-
-/* FIX3 scroll cue: during every room hold a 1px cream hairline, inset to the datum, rises from the bottom edge of the stage
-   by --cue (4vh), linear with scroll. It is the new bottom edge of the room's plate: the plate's lower band (below the
-   lowest text) is pushed up by the same amount and a sliver of ground opens under it. Never on the final wordmark screen. */
-.cue { display: none; }
-.js .cue { display: block; position: fixed; left: var(--datum); right: var(--datum); bottom: 0; height: 1px; z-index: 45; background: var(--cream); opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; }
-.band { display: none; }
-.js .plate .band { display: block; position: absolute; inset: 0; pointer-events: none; will-change: transform; }
-.floor { display: none; }
-.js .plate .floor { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 25vh; background: var(--ground); pointer-events: none; will-change: transform; }   /* the ground under the risen plate edge */
+/* FIX4 drawn lines: during every room hold, 1px vertical rules on grid columns draw upward from the bottom edge of the stage,
+   linear with scroll, while the whole plate (one piece) travels up in step. Patterns per hold: strike, pair, stagger.
+   The rules never sit in the x-range of any readable line of the room. No script or reduced motion: no rules, no travel. */
+.rules { display: none; }
+.js .rules { display: block; position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
+.rules i { position: absolute; left: 0; top: 0; width: 1px; height: var(--vh); background: var(--rule); transform-origin: 0 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.pz { display: contents; }
+.js .pz { display: block; position: absolute; inset: 0; transform-origin: inherit; will-change: transform; }   /* the zoom layer; the figure itself carries the travel */
 
 /* Type */
 .kick { font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; line-height: 1.4; color: var(--muted); }
@@ -295,7 +293,7 @@ html:not(.js) .stage > .plate ~ .plate { display: none; }
   <div class="prog" aria-hidden="true"><i></i></div>
 </header>
 
-<div class="cue" aria-hidden="true"></div>
+<div class="rules" aria-hidden="true"><i></i><i></i><i></i></div>
 <nav class="idx" aria-label="Chapters">
   <a href="#c00" data-i="0" class="on">Cover</a>
   <a href="#c01" data-i="1">Pillars</a>
