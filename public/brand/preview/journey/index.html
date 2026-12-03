@@ -48,10 +48,21 @@ p, li { text-wrap: pretty; }
 
 /* Chapter index: bottom-left at the datum */
 .idx { display: none; }
-.js .idx { display: flex; flex-direction: column; position: fixed; left: var(--datum); bottom: 24px; z-index: 40; }
+.js .idx { display: flex; flex-direction: column; position: fixed; left: var(--datum); bottom: calc(var(--cue, 16px) + 8px); z-index: 40; }   /* FIX3: sits just above the scroll cue's travel */
 .idx a { align-self: flex-start; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--muted); }
 .idx a.on { color: var(--cream); }
 .idx a:hover { color: var(--cream); }
+@media (max-height: 860px) { .idx a { line-height: 16px; } }   /* FIX3: short desktops: tighter list so the raised index keeps clear of the tallest rooms */
+
+/* FIX3 scroll cue: during every room hold a 1px cream hairline, inset to the datum, rises from the bottom edge of the stage
+   by --cue (4vh), linear with scroll. It is the new bottom edge of the room's plate: the plate's lower band (below the
+   lowest text) is pushed up by the same amount and a sliver of ground opens under it. Never on the final wordmark screen. */
+.cue { display: none; }
+.js .cue { display: block; position: fixed; left: var(--datum); right: var(--datum); bottom: 0; height: 1px; z-index: 45; background: var(--cream); opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; }
+.band { display: none; }
+.js .plate .band { display: block; position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.floor { display: none; }
+.js .plate .floor { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 25vh; background: var(--ground); pointer-events: none; will-change: transform; }   /* the ground under the risen plate edge */
 
 /* Type */
 .kick { font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; line-height: 1.4; color: var(--muted); }
@@ -185,7 +196,7 @@ html:not(.js) .win.neko picture + picture { margin-top: 16px; }
 .plate.p-take picture { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }   /* full-bleed at every size: no phone top offset */
 .plate.p-take img { object-fit: cover; object-position: 50% 100%; }
 .take-seat { position: relative; z-index: 1; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: calc(var(--mast) + 24px) var(--datum) 24px; }
-.t-why { font-size: clamp(26px, 3.2vw + 12px, 48px); line-height: 1.18; letter-spacing: -0.02em; max-width: min(22em, calc(100vw - 2 * var(--datum))); text-align: center; text-wrap: balance; }
+.t-why { font-size: clamp(34px, 6vw, 88px); line-height: 1.08; letter-spacing: -0.025em; max-width: min(15em, calc(100vw - 2 * var(--datum))); text-align: center; text-wrap: balance; }   /* FIX3: much larger */
 .js .take { position: absolute; inset: 0; min-height: 0; overflow: visible; }
 .js .take-seat { position: absolute; inset: var(--mast) 0 0 0; min-height: 0; padding: 24px var(--datum); }
 
@@ -235,6 +246,27 @@ html:not(.js) .stage > .plate ~ .plate { display: none; }
   .js .win-wrap { bottom: 44px; }
   .body, .sub { line-height: 1.45; }
 }
+@media (max-width: 759px) {
+  .t-why { font-size: clamp(34px, 9.4vw, 36px); line-height: 1.1; letter-spacing: -0.02em; }   /* FIX3: phones 34 to 36px (was 26px) */
+  /* FIX3: on a phone the larger line covers most of the plate, so under the 1.08 zoom these two take their plain dark left
+     field (crop only): tex08-c without its embossed dots, p2d13-e without its tile grid */
+  .plate.p-take.p-tex08-c img, .plate.p-take.p-p2d13-e img { object-position: 0% 50%; }
+  .plate.p-take.p-tex08-c picture { width: 150%; height: 150%; top: -25%; }   /* its paper grain at 1.5x: calmer under the zoom */
+}
+/* FIX3 final screen (c07): only the official wordmark, small and centered, on the flagship plate fl02-e. No chrome. */
+.end .stage { min-height: 100svh; }
+.logo-seat { position: relative; z-index: 1; min-height: 100svh; display: flex; align-items: center; justify-content: center; }
+.logo-mark { display: block; width: clamp(104px, 11vw, 168px); height: auto; max-width: none; }
+.js .logo-seat { position: absolute; inset: 0; min-height: 0; }
+.plate.p-logo { inset: 0; height: auto; transform-origin: 50% 50%; }
+.plate.p-logo picture { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.plate.p-logo img { object-fit: cover; object-position: 50% 32%; }   /* desktop: the cube's apex under the mark, the mark on the dark volume above it */
+@media (max-width: 759px) {
+  .plate.p-logo picture { height: 130%; }   /* crop and scale only: the dark field above the cube reaches the center of a tall phone */
+  .plate.p-logo img { object-position: 65% 50%; }
+  html:not(.js) .end .plate { position: absolute; inset: 0; height: 100svh; }
+  html:not(.js) .end .plate.p-logo picture { position: absolute; height: 130%; }
+}
 @media (max-width: 380px) {
   .js .count { display: none; }   /* the counter gives way to the chapter name; the wordmark never does */
 }
@@ -263,6 +295,7 @@ html:not(.js) .stage > .plate ~ .plate { display: none; }
   <div class="prog" aria-hidden="true"><i></i></div>
 </header>
 
+<div class="cue" aria-hidden="true"></div>
 <nav class="idx" aria-label="Chapters">
   <a href="#c00" data-i="0" class="on">Cover</a>
   <a href="#c01" data-i="1">Pillars</a>
@@ -331,7 +364,7 @@ html:not(.js) .stage > .plate ~ .plate { display: none; }
 </section>
 
 <!-- 02 Pillar 01: Coordinated precision -->
-<section class="ch" id="c02" data-beats="49" data-idx="2" data-labels="title,sub,definition,why,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,brands,brands-hold-1,brands-hold-2,brands-hold-3,brands-hold-4,brands-exit,intuitive,intuitive-why-1,intuitive-why-2,intuitive-why-3,intuitive-takeaway,intuitive-hold-1,intuitive-hold-2,intuitive-hold-3,intuitive-hold-4,intuitive-exit,neko,neko-why-1,neko-why-2,neko-takeaway,neko-hold-1,neko-hold-2,neko-hold-3,neko-hold-4,neko-exit,iso,iso-why-1,iso-why-2,iso-takeaway,iso-hold-1,iso-hold-2,iso-hold-3,iso-hold-4,iso-exit,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-exit">
+<section class="ch" id="c02" data-beats="54" data-idx="2" data-labels="title,sub,definition,why,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,brands,brands-hold-1,brands-hold-2,brands-hold-3,brands-hold-4,brands-exit,intuitive,intuitive-why-1,intuitive-why-2,intuitive-why-3,intuitive-takeaway,intuitive-hold-1,intuitive-hold-2,intuitive-hold-3,intuitive-hold-4,intuitive-exit,neko,neko-why-1,neko-why-2,neko-takeaway,neko-hold-1,neko-hold-2,neko-hold-3,neko-hold-4,neko-exit,iso,iso-why-1,iso-why-2,iso-takeaway,iso-hold-1,iso-hold-2,iso-hold-3,iso-hold-4,iso-exit,why-black,why-in,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-hold-5,why-hold-6,why-hold-7,why-exit">
  <div class="stage">
   <figure class="plate p-fl01-a" data-b="0-8" data-plate-room="title"><picture><source srcset="../shared/plates/fl01-a.webp" type="image/webp"><img src="../shared/plates/fl01-a.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <figure class="plate p-tex10-c" data-b="9-14" data-plate-room="brands"><picture><source srcset="../shared/plates/tex10-c.webp" type="image/webp"><img src="../shared/plates/tex10-c.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
@@ -416,14 +449,14 @@ html:not(.js) .stage > .plate ~ .plate { display: none; }
    </div>
   </div>
   <div class="take" data-room="why" data-roomtype="take">
-   <figure class="plate p-take p-fl02-f" data-b="43-48" data-plate-room="why"><picture><source srcset="../shared/plates/fl02-f.webp" type="image/webp"><img src="../shared/plates/fl02-f.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
-   <div class="take-seat"><p class="display t-why" data-b="43-47">Precision is expected in medicine. BAM must bring that same discipline to AI.</p></div>
+   <figure class="plate p-take p-fl02-f" data-b="43-53" data-plate-room="why"><picture><source srcset="../shared/plates/fl02-f.webp" type="image/webp"><img src="../shared/plates/fl02-f.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+   <div class="take-seat"><p class="display t-why" data-b="45-52" data-d="-0.3">Precision is expected in medicine. BAM must bring that same discipline to AI.</p></div>
   </div>
  </div>
 </section>
 
 <!-- 03 Pillar 02: Beautiful evidence -->
-<section class="ch" id="c03" data-beats="22" data-idx="3" data-labels="title,sub,answer,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,bloomberg,morningstar,moodys,refs-hold-1,refs-hold-2,refs-hold-3,refs-hold-4,refs-exit,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-exit">
+<section class="ch" id="c03" data-beats="27" data-idx="3" data-labels="title,sub,answer,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,bloomberg,morningstar,moodys,refs-hold-1,refs-hold-2,refs-hold-3,refs-hold-4,refs-exit,why-black,why-in,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-hold-5,why-hold-6,why-hold-7,why-exit">
  <div class="stage">
   <figure class="plate p-fl02-a" data-b="0-7" data-plate-room="title"><picture><source srcset="../shared/plates/fl02-a.webp" type="image/webp"><img src="../shared/plates/fl02-a.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <figure class="plate p-tex07-b" data-b="8-15" data-plate-room="refs"><picture><source srcset="../shared/plates/tex07-b.webp" type="image/webp"><img src="../shared/plates/tex07-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
@@ -454,14 +487,14 @@ html:not(.js) .stage > .plate ~ .plate { display: none; }
    </div>
   </div>
   <div class="take" data-room="why" data-roomtype="take">
-   <figure class="plate p-take p-tex08-c" data-b="16-21" data-plate-room="why"><picture><source srcset="../shared/plates/tex08-c.webp" type="image/webp"><img src="../shared/plates/tex08-c.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
-   <div class="take-seat"><p class="display t-why" data-b="16-20">People accountable for the money will interrogate the numbers. BAM treats that scrutiny as a design requirement: analytics must be accurate, legible, and beautiful enough to invite attention.</p></div>
+   <figure class="plate p-take p-tex08-c" data-b="16-26" data-plate-room="why"><picture><source srcset="../shared/plates/tex08-c.webp" type="image/webp"><img src="../shared/plates/tex08-c.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+   <div class="take-seat"><p class="display t-why" data-b="18-25" data-d="-0.3">People accountable for the money will interrogate the numbers. BAM treats that scrutiny as a design requirement: analytics must be accurate, legible, and beautiful enough to invite attention.</p></div>
   </div>
  </div>
 </section>
 
 <!-- 04 Pillar 03: Durable performance -->
-<section class="ch" id="c04" data-beats="40" data-idx="4" data-labels="title,sub,definition,why,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,harvey,harvey-why-1,harvey-takeaway,harvey-hold-1,harvey-hold-2,harvey-hold-3,harvey-hold-4,harvey-exit,palantir,palantir-why-1,palantir-takeaway,palantir-hold-1,palantir-hold-2,palantir-hold-3,palantir-hold-4,palantir-exit,anduril,anduril-why-1,anduril-why-2,anduril-takeaway,anduril-hold-1,anduril-hold-2,anduril-hold-3,anduril-hold-4,anduril-exit,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-exit">
+<section class="ch" id="c04" data-beats="45" data-idx="4" data-labels="title,sub,definition,why,title-hold-1,title-hold-2,title-hold-3,title-hold-4,title-exit,harvey,harvey-why-1,harvey-takeaway,harvey-hold-1,harvey-hold-2,harvey-hold-3,harvey-hold-4,harvey-exit,palantir,palantir-why-1,palantir-takeaway,palantir-hold-1,palantir-hold-2,palantir-hold-3,palantir-hold-4,palantir-exit,anduril,anduril-why-1,anduril-why-2,anduril-takeaway,anduril-hold-1,anduril-hold-2,anduril-hold-3,anduril-hold-4,anduril-exit,why-black,why-in,why-fs,why-hold-1,why-hold-2,why-hold-3,why-hold-4,why-hold-5,why-hold-6,why-hold-7,why-exit">
  <div class="stage">
   <figure class="plate p-fl02-b" data-b="0-8" data-plate-room="title"><picture><source srcset="../shared/plates/fl02-b.webp" type="image/webp"><img src="../shared/plates/fl02-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <figure class="plate p-tex25-b" data-b="17-24" data-plate-room="palantir"><picture><source srcset="../shared/plates/tex25-b.webp" type="image/webp"><img src="../shared/plates/tex25-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
@@ -531,8 +564,8 @@ html:not(.js) .stage > .plate ~ .plate { display: none; }
    </div>
   </div>
   <div class="take" data-room="why" data-roomtype="take">
-   <figure class="plate p-take p-p2d13-e" data-b="34-39" data-plate-room="why"><picture><source srcset="../shared/plates/p2d13-e.webp" type="image/webp"><img src="../shared/plates/p2d13-e.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
-   <div class="take-seat"><p class="display t-why" data-b="34-38">AI can drift, degrade and become less reliable. In high-stakes financial work, trust is earned through consistent performance, every day, over time and under pressure.</p></div>
+   <figure class="plate p-take p-p2d13-e" data-b="34-44" data-plate-room="why"><picture><source srcset="../shared/plates/p2d13-e.webp" type="image/webp"><img src="../shared/plates/p2d13-e.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+   <div class="take-seat"><p class="display t-why" data-b="36-43" data-d="-0.3">AI can drift, degrade and become less reliable. In high-stakes financial work, trust is earned through consistent performance, every day, over time and under pressure.</p></div>
   </div>
  </div>
 </section>
@@ -568,20 +601,31 @@ html:not(.js) .stage > .plate ~ .plate { display: none; }
  </div>
 </section>
 
-<!-- 06 Close: the end of the page, no exit -->
-<section class="ch" id="c06" data-beats="3" data-idx="5" data-labels="close,close-plate,close-hold">
+<!-- 06 Close: the close line holds, then leaves for the final wordmark screen -->
+<section class="ch" id="c06" data-beats="6" data-idx="5" data-labels="close,close-hold-1,close-hold-2,close-hold-3,close-hold-4,close-exit">
  <div class="stage">
-  <figure class="plate p-p2d08-b" data-b="0-2" data-plate-room="close"><picture><source srcset="../shared/plates/p2d08-b.webp" type="image/webp"><img src="../shared/plates/p2d08-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
+  <figure class="plate p-p2d08-b" data-b="0-5" data-plate-room="close"><picture><source srcset="../shared/plates/p2d08-b.webp" type="image/webp"><img src="../shared/plates/p2d08-b.jpg" width="1536" height="1024" alt="" decoding="async" loading="lazy"></picture></figure>
   <div class="scene full close">
    <div class="col">
-    <div class="room" data-room="close" data-roomtype="end">
-     <p class="display t-close" data-b="0-2">The system can be complex. The experience cannot feel complicated.</p>
+    <div class="room" data-room="close">
+     <p class="display t-close" data-b="0-4">The system can be complex. The experience cannot feel complicated.</p>
     </div>
    </div>
   </div>
  </div>
 </section>
+
+<!-- 07 End: the official wordmark alone on the flagship plate fl02-e. No masthead, progress or index. The end of the page, no exit. -->
+<section class="ch end" id="c07" data-beats="3" data-idx="5" data-labels="logo,logo-hold,logo-end" data-chrome="none">
+ <div class="stage">
+  <figure class="plate p-logo p-fl02-e" data-b="0-2" data-plate-room="logo"><picture><source srcset="../shared/plates/fl02-e.webp" type="image/webp"><img src="../shared/plates/fl02-e.jpg" width="1024" height="1536" alt="" decoding="async" loading="lazy"></picture></figure>
+  <div class="logo-seat" data-room="logo" data-roomtype="logo">
+   <img class="logo-mark" data-b="0-2" data-d="-0.2" src="../shared/wordmark.svg" width="618" height="78" alt="Bam AI" decoding="async">
+  </div>
+ </div>
+</section>
 </main>
+
 
 
 
